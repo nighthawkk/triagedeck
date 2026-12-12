@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TriageDeck — Cyber &amp; IT IOC Workbench</title>
+  <link rel="stylesheet" href="sidepanel.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <img src="icons/icon-32.png" alt="TriageDeck logo" class="brand-logo" width="22" height="22" />
+        <div class="brand-text">
+          <span class="brand-name">TriageDeck</span>
+          <span class="brand-sub">IOC Workbench</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="plan-pill" class="plan-pill plan-free" type="button" title="View License &amp; Pro Settings">FREE</button>
+        <button id="theme-toggle" class="icon-btn" type="button" title="Toggle Dark / Light Theme" aria-label="Toggle theme">◐</button>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs" role="tablist" aria-label="Workbench sections">
+      <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="extract">
+        Extract <span id="tab-badge-extract" class="tab-badge">0</span>
+      </button>
+      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="decode">
+        Decode
+      </button>
+      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="soc">
+        SOC
+      </button>
+      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="queries">
+        Queries
+      </button>
+      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="settings">
+        Settings
+      </button>
+    </nav>
+
+    <!-- Global Status / Error Banner -->
+    <div id="status-banner" class="status-banner hidden" role="status">
+      <span id="status-banner-text"></span>
+      <button id="status-banner-close" class="status-close" type="button" aria-label="Dismiss message">×</button>
+    </div>
+
+    <!-- Main Scrollable Content -->
+    <main class="main-content">
+      <!-- TAB 1: EXTRACT -->
+      <section id="panel-extract" class="tab-panel active" role="tabpanel">
+        <div class="action-row">
+          <button id="btn-scan-tab" class="btn btn-primary" type="button">Scan Active Tab</button>
+          <button id="btn-paste-extract" class="btn btn-secondary" type="button">Paste</button>
+          <button id="btn-sample-extract" class="btn btn-ghost" type="button" title="Load sample incident alert">Sample</button>
+          <button id="btn-clear-extract" class="btn btn-ghost" type="button">Clear</button>
+        </div>
+
+        <div class="input-card">
+          <div class="card-header-mini">
+            <label for="extract-input" class="field-label">Raw Alert / Log / Ticket Text</label>
+            <button id="btn-toggle-input" class="link-btn" type="button">Collapse</button>
+          </div>
+          <textarea
+            id="extract-input"
+            class="mono-textarea"
+            rows="4"
+            placeholder="Paste logs, phishing emails, threat blogs, or click 'Scan Active Tab'..."
+            spellcheck="false"
+          ></textarea>
+        </div>
+
+        <div class="controls-bar">
+          <div id="filter-chips" class="chip-row" aria-label="Filter by IOC type"></div>
+          <div class="controls-subrow">
+            <input id="ioc-search" class="text-input compact" type="search" placeholder="Filter IOCs..." aria-label="Filter extracted IOCs" />
+            <label class="toggle-inline" title="Show defanged IOCs ([.], hxxp, [at])">
+              <input id="toggle-defang" type="checkbox" checked />
+              <span>Defang</span>
+            </label>
+            <label class="toggle-inline" title="Auto-unwrap Safe Links &amp; Proofpoint URLs">
+              <input id="toggle-unwrap-links" type="checkbox" checked />
+              <span>Unwrap</span>
+            </label>
+            <label class="toggle-inline" title="Hide RFC1918, loopback, and link-local IPs">
+              <input id="toggle-hide-private" type="checkbox" />
+              <span>Hide Private</span>
+            </label>
+          </div>
+          <div class="selection-bar">
+            <label class="toggle-inline">
+              <input id="toggle-select-all" type="checkbox" />
+              <span id="selection-summary">0 extracted</span>
+            </label>
+            <span id="visible-summary" class="muted-text"></span>
+          </div>
+        </div>
+
+        <div id="ioc-list" class="ioc-list"></div>
+
+        <div class="sticky-footer-bar">
+          <button id="btn-copy-all" class="btn btn-secondary btn-sm" type="button">Copy All</button>
+          <button id="btn-copy-selected" class="btn btn-secondary btn-sm" type="button">Copy Sel</button>
+          <button id="btn-batch-lookup" class="btn btn-secondary btn-sm" type="button">Batch Lookup</button>
+          <button id="btn-send-queries" class="btn btn-primary btn-sm" type="button">Queries →</button>
+        </div>
+      </section>
+
+      <!-- TAB 2: DECODE -->
+      <section id="panel-decode" class="tab-panel" role="tabpanel">
+        <div class="action-row">
+          <button id="btn-decode-paste" class="btn btn-secondary btn-sm" type="button">Paste</button>
+          <button id="btn-decode-sample-jwt" class="btn btn-ghost btn-sm" type="button">Sample JWT</button>
+          <button id="btn-decode-sample-ps" class="btn btn-ghost btn-sm" type="button">Sample PS</button>
+          <button id="btn-decode-sample-cidr" class="btn btn-ghost btn-sm" type="button">Sample CIDR</button>
+          <button id="btn-decode-clear" class="btn btn-ghost btn-sm" type="button">Clear</button>
+        </div>
+
+        <div class="input-card">
+          <label for="decode-input" class="field-label">Encoded String, PowerShell, JWT, SafeLinks, Timestamp, or CIDR</label>
+          <textarea
+            id="decode-input"
+            class="mono-textarea"
+            rows="4"
+            placeholder="Paste Base64, PowerShell -enc, SafeLinks/Proofpoint URL, JWT, Unix/FILETIME timestamp, or 10.0.0.0/24..."
+            spellcheck="false"
+          ></textarea>
+        </div>
+
+        <div id="autodetect-bar" class="autodetect-bar hidden">
+          <span class="autodetect-label">Detected:</span>
+          <div id="autodetect-chips" class="chip-row"></div>
+        </div>
+
+        <div class="quick-grid" aria-label="Decoder actions">
+          <button class="btn btn-tool" type="button" data-decode-op="base64_decode">Base64 Dec</button>
+          <button class="btn btn-tool" type="button" data-decode-op="base64_encode">Base64 Enc</button>
+          <button class="btn btn-tool" type="button" data-decode-op="url_decode">URL Dec</button>
+          <button class="btn btn-tool" type="button" data-decode-op="url_encode">URL Enc</button>
+          <button class="btn btn-tool" type="button" data-decode-op="hex_decode">Hex Dec</button>
+          <button class="btn btn-tool" type="button" data-decode-op="hex_encode">Hex Enc</button>
+          <button class="btn btn-tool" type="button" data-decode-op="html_decode">HTML Dec</button>
+          <button class="btn btn-tool" type="button" data-decode-op="html_encode">HTML Enc</button>
+          <button class="btn btn-tool" type="button" data-decode-op="refang">Refang</button>
+          <button class="btn btn-tool" type="button" data-decode-op="defang">Defang</button>
+          <button class="btn btn-tool btn-tool-accent" type="button" data-decode-op="powershell">PowerShell</button>
+          <button class="btn btn-tool btn-tool-accent" type="button" data-decode-op="unwrap_url">Unwrap URL</button>
+          <button class="btn btn-tool btn-tool-accent" type="button" data-decode-op="jwt">JWT Inspect</button>
+          <button class="btn btn-tool btn-tool-accent" type="button" data-decode-op="timestamp">Timestamp</button>
+          <button class="btn btn-tool btn-tool-accent" type="button" data-decode-op="cidr">CIDR Calc</button>
+        </div>
+
+        <div id="decode-output-card" class="output-card hidden">
+          <div class="card-header-mini">
+            <span id="decode-output-title" class="field-label">Output</span>
+            <div class="mini-actions">
+              <button id="btn-decode-copy" class="link-btn" type="button">Copy</button>
+              <button id="btn-decode-swap" class="link-btn" type="button">Use as Input</button>
+              <button id="btn-decode-extract" class="link-btn" type="button">Extract IOCs →</button>
+            </div>
+          </div>
+          <div id="decode-structured-view" class="structured-view"></div>
+          <pre id="decode-text-output" class="mono-output"></pre>
+        </div>
+
+        <!-- Pro Multi-Step Pipeline -->
+        <div class="card pipeline-card">
+          <div class="card-header-mini">
+            <span class="field-label">Multi-Step Recipe Pipeline <span class="pro-tag">PRO</span></span>
+            <button id="btn-pipeline-run" class="btn btn-primary btn-xs" type="button">Run Chain</button>
+          </div>
+          <div class="pipeline-controls">
+            <select id="pipeline-step-select" class="select-input" aria-label="Select transform step"></select>
+            <button id="btn-pipeline-add" class="btn btn-secondary btn-sm" type="button">+ Step</button>
+          </div>
+          <div id="pipeline-steps" class="pipeline-steps"></div>
+          <div class="pipeline-save-row">
+            <input id="recipe-name-input" class="text-input compact" type="text" placeholder="Recipe name (e.g. URL+B64)" />
+            <button id="btn-recipe-save" class="btn btn-secondary btn-sm" type="button">Save</button>
+          </div>
+          <div id="saved-recipes-row" class="saved-recipes-row"></div>
+          <div id="pipeline-trace" class="pipeline-trace hidden"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: SOC TOOLKIT (Email Headers + Reference Cheat Sheet) -->
+      <section id="panel-soc" class="tab-panel" role="tabpanel">
+        <div class="soc-subtabs" role="tablist" aria-label="SOC tools">
+          <button class="chip active" type="button" data-soc-view="headers">Email Headers</button>
+          <button class="chip" type="button" data-soc-view="ref">SOC Ref (Events &amp; MITRE)</button>
+        </div>
+
+        <!-- Sub-view 1: Offline Phishing Email Header Analyzer -->
+        <div id="soc-view-headers" class="soc-subview">
+          <div class="action-row">
+            <button id="btn-header-analyze" class="btn btn-primary btn-sm" type="button">Analyze Headers</button>
+            <button id="btn-header-paste" class="btn btn-secondary btn-sm" type="button">Paste</button>
+            <button id="btn-header-sample" class="btn btn-ghost btn-sm" type="button">Sample Phish</button>
+            <button id="btn-header-clear" class="btn btn-ghost btn-sm" type="button">Clear</button>
+          </div>
+
+          <div class="input-card">
+            <label for="header-input" class="field-label">Raw RFC 822 Email Headers (.eml Source — 100% Offline)</label>
+            <textarea
+              id="header-input"
+              class="mono-textarea"
+              rows="4"
+              placeholder="Paste raw email source/headers here to inspect SPF, DKIM, DMARC, spoofing, and Received hops locally..."
+              spellcheck="false"
+            ></textarea>
+          </div>
+
+          <div id="header-output-card" class="output-card hidden">
+            <div class="card-header-mini">
+              <span class="field-label">Header Forensics</span>
+              <button id="btn-header-extract-iocs" class="btn btn-primary btn-xs" type="button">Extract Header IOCs →</button>
+            </div>
+            <div id="header-auth-pills" class="auth-pills-row"></div>
+            <div id="header-anomalies" class="structured-view"></div>
+            <div id="header-summary-table"></div>
+            <div class="field-label">Delivery Path (Chronological Hop 1 → Final)</div>
+            <div id="header-hops-list" class="hops-list"></div>
+          </div>
+        </div>
+
+        <!-- Sub-view 2: Offline SOC Reference Cheat Sheet -->
+        <div id="soc-view-ref" class="soc-subview hidden">
+          <input
+            id="socref-search"
+            class="text-input"
+            type="search"
+            placeholder="Search Event ID (4625), Sysmon 19, Logon 10, T1059, certutil..."
+            aria-label="Search offline SOC reference"
+          />
+          <div id="socref-categories" class="chip-row"></div>
+          <div id="socref-count" class="muted-text tiny"></div>
+          <div id="socref-list" class="socref-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: QUERIES & EXPORT -->
+      <section id="panel-queries" class="tab-panel" role="tabpanel">
+        <div class="card-header-mini">
+          <span id="queries-source-summary" class="muted-text">0 IOCs loaded</span>
+          <button id="btn-queries-back" class="link-btn" type="button">Edit IOCs</button>
+        </div>
+
+        <div id="queries-free-banner" class="upgrade-banner hidden">
+          <div>
+            <strong id="queries-cap-title">Free tier cap active</strong>
+            <p id="queries-cap-desc" class="muted-text"></p>
+          </div>
+          <button id="btn-queries-unlock" class="btn btn-primary btn-xs" type="button">Unlock Pro</button>
+        </div>
+
+        <div id="query-format-tabs" class="chip-row" role="tablist">
+          <button class="chip active" type="button" data-format="splunk">Splunk SPL</button>
+          <button class="chip" type="button" data-format="kql">Sentinel KQL</button>
+          <button class="chip" type="button" data-format="elastic">Elastic KQL</button>
+          <button class="chip" type="button" data-format="crowdstrike">CrowdStrike</button>
+          <button class="chip" type="button" data-format="casenotes">Case Notes</button>
+          <button class="chip" type="button" data-format="markdown">Markdown</button>
+          <button class="chip" type="button" data-format="csv">CSV</button>
+          <button class="chip" type="button" data-format="json">JSON</button>
+        </div>
+
+        <!-- 5 Ws Case Escalation / Closure Builder -->
+        <div id="case-notes-form" class="card hidden">
+          <div class="card-header-mini">
+            <span class="field-label">5 Ws Case Escalation / Handover</span>
+            <label class="toggle-inline">
+              <input id="case-attribution-toggle" type="checkbox" checked />
+              <span>Attribution footer</span>
+            </label>
+          </div>
+          <div class="case-form-grid">
+            <input id="case-id-input" class="text-input compact" type="text" value="INC-48291" placeholder="Case / Ticket ID" />
+            <select id="case-verdict-select" class="select-input compact" aria-label="Verdict">
+              <option value="Escalate to Tier 2">Escalate to Tier 2</option>
+              <option value="Confirmed True Positive">Confirmed True Positive</option>
+              <option value="Suspicious — Monitoring">Suspicious — Monitoring</option>
+              <option value="False Positive — Closed">False Positive — Closed</option>
+            </select>
+            <select id="case-severity-select" class="select-input compact" aria-label="Severity">
+              <option value="High">Severity: High</option>
+              <option value="Critical">Severity: Critical</option>
+              <option value="Medium">Severity: Medium</option>
+              <option value="Low">Severity: Low</option>
+            </select>
+            <input id="case-host-input" class="text-input compact" type="text" placeholder="Host / User (e.g. WS-042 / jdoe)" />
+          </div>
+          <textarea
+            id="case-summary-input"
+            class="mono-textarea"
+            rows="2"
+            placeholder="What happened & why? (e.g. Decoded suspicious PowerShell beacon to external C2 IP.)"
+          ></textarea>
+          <div id="case-actions-grid" class="case-actions-grid">
+            <label class="toggle-inline"><input type="checkbox" value="Isolated affected host in EDR" /><span>EDR isolate</span></label>
+            <label class="toggle-inline"><input type="checkbox" value="Revoked active user sessions &amp; reset password" /><span>Revoke sessions</span></label>
+            <label class="toggle-inline"><input type="checkbox" value="Blocked IOCs at firewall / proxy / DNS" /><span>Block IOCs</span></label>
+            <label class="toggle-inline"><input type="checkbox" value="Purged phishing messages from mailboxes" /><span>Purge emails</span></label>
+          </div>
+        </div>
+
+        <details id="field-overrides-drawer" class="card field-drawer">
+          <summary class="drawer-summary">Custom SIEM Field Mapping <span class="pro-tag">PRO</span></summary>
+          <div id="field-overrides-body" class="drawer-body"></div>
+        </details>
+
+        <div class="output-card">
+          <div class="card-header-mini">
+            <span id="query-output-label" class="field-label">Splunk SPL Output</span>
+            <div class="mini-actions">
+              <button id="btn-query-copy" class="btn btn-secondary btn-xs" type="button">Copy</button>
+              <button id="btn-query-download" class="btn btn-primary btn-xs" type="button">Download</button>
+            </div>
+          </div>
+          <pre id="query-output" class="mono-output tall"></pre>
+        </div>
+      </section>
+
+      <!-- TAB 5: SETTINGS & PRO -->
+      <section id="panel-settings" class="tab-panel" role="tabpanel">
+        <div id="license-card" class="card">
+          <div class="card-header-mini">
+            <h2 class="section-title">TriageDeck Pro License</h2>
+            <span id="settings-plan-badge" class="plan-pill plan-free">FREE</span>
+          </div>
+          <p id="settings-license-status" class="muted-text">
+            Free includes unlimited IOC extraction, URL unwrapping, PowerShell &amp; Email Header analysis, SOC Ref cheat sheet, 5 lookup providers, and up to 3 IOCs per SIEM query.
+          </p>
+
+          <div class="pro-benefits-box">
+            <strong>Pro (<span id="pro-price-text">$15 one-time</span>) unlocks:</strong>
+            <ul>
+              <li>Unlimited IOCs in Splunk, Sentinel KQL, Elastic, CrowdStrike FQL, Case Notes &amp; CSV/JSON</li>
+              <li>Custom SIEM field name mappings</li>
+              <li>6 more built-in threat lookups + unlimited custom lookup URLs</li>
+              <li>Batch lookup up to 15 tabs + saved multi-step decoder recipes</li>
+            </ul>
+          </div>
+
+          <div id="dev-preview-box" class="dev-preview-box hidden">
+            <div>
+              <strong>Local Dev Preview Mode</strong>
+              <p class="muted-text">Polar Organization ID is not set yet. Toggle Pro features locally to test everything before launch.</p>
+            </div>
+            <label class="switch">
+              <input id="toggle-dev-pro" type="checkbox" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div id="license-form-box" class="license-form">
+            <label for="license-key-input" class="field-label">License Key</label>
+            <input id="license-key-input" class="text-input" type="text" placeholder="TD-XXXX-XXXX-XXXX" autocomplete="off" />
+            <div class="action-row">
+              <button id="btn-license-activate" class="btn btn-primary btn-sm" type="button">Activate Key</button>
+              <button id="btn-license-validate" class="btn btn-secondary btn-sm" type="button">Re-validate</button>
+              <button id="btn-license-deactivate" class="btn btn-ghost btn-sm" type="button">Deactivate</button>
+            </div>
+            <div class="buy-row">
+              <button id="btn-buy-pro" class="link-btn" type="button">Get Lifetime Pro License →</button>
+              <span class="muted-text tiny">Connects only to api.polar.sh on click.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">Threat Intel Providers</h2>
+          <p class="muted-text tiny">Choose which lookup buttons appear on extracted IOCs.</p>
+          <div id="builtin-providers-list" class="provider-toggle-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header-mini">
+            <h2 class="section-title">Custom Lookup URLs</h2>
+            <span class="pro-tag">PRO</span>
+          </div>
+          <p class="muted-text tiny">Use <code>{encoded}</code> or <code>{value}</code> (e.g. internal Splunk, Jira, or MISP search).</p>
+          <div class="custom-provider-form">
+            <input id="custom-provider-name" class="text-input" type="text" placeholder="Name (e.g. Internal Splunk)" />
+            <input id="custom-provider-url" class="text-input" type="url" placeholder="https://splunk.corp/search?q={encoded}" />
+            <div id="custom-provider-types" class="type-checkboxes"></div>
+            <button id="btn-add-custom-provider" class="btn btn-secondary btn-sm" type="button">Add Custom Provider</button>
+          </div>
+          <div id="custom-providers-list" class="custom-providers-list"></div>
+        </div>
+
+        <div class="card privacy-card">
+          <h2 class="section-title">Privacy &amp; Permissions Audit</h2>
+          <ul class="audit-list">
+            <li><strong>100% Local Processing:</strong> IOC extraction, email header analysis, PowerShell deobfuscation, JWT inspection, CIDR math, and SIEM query generation run offline in your browser.</li>
+            <li><strong>Minimal Permissions:</strong> Uses <code>activeTab</code> + <code>scripting</code> only when you click <em>Scan Active Tab</em> or a context menu action. Zero <code>&lt;all_urls&gt;</code> access.</li>
+            <li id="privacy-telemetry-item"><strong>Zero Telemetry:</strong> No analytics, no tracking, and zero external requests unless you click a Threat Intel link or validate a Pro key on <code>api.polar.sh</code>.</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  </div>
+
+  <script type="module" src="src/ui/sidepanel.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "triagedeck",
+  "version": "1.1.0",
+  "description": "Local-first Cyber & IT IOC Workbench Chrome Manifest V3 Side Panel extension.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "icons": "python3 scripts/generate-icons.py",
+    "package": "node scripts/package.mjs",
+    "demo": "python3 scripts/record-demo.py",
+    "demo:light": "python3 scripts/record-demo.py --theme light",
+    "demo:all": "python3 scripts/record-demo.py --theme both"
+  }
+}

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — TriageDeck</title>
+  <style>
+    :root {
+      --bg: #0b111e;
+      --card: #121b2d;
+      --border: #23314c;
+      --text: #e6edf7;
+      --muted: #94a3b8;
+      --accent: #22d3ee;
+      --emerald: #34d399;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f4f7fb;
+        --card: #ffffff;
+        --border: #dbe4f0;
+        --text: #0f172a;
+        --muted: #475569;
+        --accent: #0e7490;
+        --emerald: #047857;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 36px 18px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.65;
+    }
+    main {
+      max-width: 780px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 32px 34px;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+      margin-bottom: 22px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--emerald);
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 28px;
+      letter-spacing: -0.02em;
+    }
+    h2 {
+      margin: 26px 0 8px;
+      font-size: 18px;
+      color: var(--accent);
+    }
+    p, li {
+      font-size: 15px;
+    }
+    ul {
+      padding-left: 20px;
+      margin: 8px 0;
+    }
+    li { margin-bottom: 8px; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+    }
+    .meta {
+      color: var(--muted);
+      font-size: 14px;
+      margin: 0;
+    }
+    footer {
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--muted);
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <span class="badge">Zero Telemetry · 100% Local-First</span>
+      <h1>Privacy Policy for TriageDeck</h1>
+      <p class="meta">Effective Date: December 12, 2026 &nbsp;·&nbsp; <a href="./">← Back to TriageDeck Overview</a></p>
+    </header>
+
+    <p>
+      <strong>TriageDeck</strong> ("the Extension") is a free, local-first cybersecurity and IT indicator-of-compromise (IOC) workbench built for Chrome's Side Panel. We designed TriageDeck so your incident tickets, phishing emails, PowerShell scripts, logs, tokens, and browsing activity stay strictly on your device.
+    </p>
+
+    <h2>1. Data We Do Not Collect</h2>
+    <ul>
+      <li>TriageDeck <strong>does not</strong> collect, transmit, sell, or store your browsing history, page contents, clipboard contents, extracted IOCs, unwrapped URLs, raw email headers, deobfuscated scripts, JWTs, or generated SIEM queries on any external server.</li>
+      <li>TriageDeck uses <strong>zero analytics</strong>, <strong>zero telemetry</strong>, <strong>zero user accounts</strong>, and <strong>zero third-party tracking SDKs</strong>.</li>
+      <li>TriageDeck requests <strong>zero host permissions</strong> (neither <code>&lt;all_urls&gt;</code> nor optional host permissions are requested).</li>
+    </ul>
+
+    <h2>2. How Chrome Permissions Are Used</h2>
+    <ul>
+      <li><strong><code>activeTab</code> &amp; <code>scripting</code>:</strong> Used <strong>only</strong> when you explicitly click <em>"Scan Active Tab"</em> or select <em>"Scan Page for IOCs in TriageDeck"</em> from the right-click context menu. Visible page text is parsed locally inside your browser and never uploaded anywhere.</li>
+      <li><strong><code>sidePanel</code> &amp; <code>contextMenus</code>:</strong> Used to display TriageDeck in Chrome's Side Panel and provide right-click triage shortcuts on selected text.</li>
+      <li><strong><code>storage</code>:</strong> Stores local UI preferences (light/dark theme, enabled lookup buttons, custom lookup templates, custom SIEM field mappings, and saved decoder recipes) in Chrome local storage (<code>chrome.storage.local</code>).</li>
+    </ul>
+
+    <h2>3. Offline Processing &amp; User-Initiated Lookups</h2>
+    <ul>
+      <li>All parsing, URL unwrapping, PowerShell deobfuscation, RFC 822 email header forensics, Windows/Sysmon/MITRE offline reference lookups, JWT/timestamp/CIDR math, SIEM query builders, and 5 Ws Case Notes execute <strong>100% offline inside your browser</strong>.</li>
+      <li><strong>External Threat Intel Links:</strong> TriageDeck opens an external website <strong>only</strong> when you deliberately click a Threat Intel lookup button (e.g., VirusTotal, AbuseIPDB, Shodan, NVD, MITRE ATT&amp;CK, URLScan.io, GreyNoise, AlienVault OTX, Cisco Talos, MalwareBazaar, ThreatFox, or a custom URL you configured). That destination site is governed by its own privacy policy.</li>
+    </ul>
+
+    <h2>4. Data Retention &amp; Deletion</h2>
+    <p>
+      All settings live locally on your device inside <code>chrome.storage.local</code>. You can erase all saved preferences at any time by clearing extension storage or uninstalling TriageDeck from Chrome.
+    </p>
+
+    <h2>5. Contact</h2>
+    <p>
+      For privacy questions or support, contact: <strong><a href="mailto:akdapunk@gmail.com">akdapunk@gmail.com</a></strong>
+    </p>
+
+    <footer>
+      TriageDeck — Local-First Chrome Side Panel Workbench for SOC Analysts &amp; Security Engineers.
+    </footer>
+  </main>
+</body>
+</html>

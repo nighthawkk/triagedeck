@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TriageDeck Demo Stage</title>
+  <script>
+    if (new URLSearchParams(window.location.search).get('theme') === 'light') {
+      document.documentElement.setAttribute('data-theme', 'light');
+    }
+  </script>
+  <style>
+    :root {
+      --bg: #070b14;
+      --chrome-bg: #0f1624;
+      --chrome-border: #23314c;
+      --ticket-bg: #0b111e;
+      --card-bg: #121b2d;
+      --text: #e6edf7;
+      --muted: #8ea0c0;
+      --cyan: #22d3ee;
+      --emerald: #34d399;
+      --amber: #f59e0b;
+      --rose: #fb7185;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+    }
+
+    .browser-window {
+      display: flex;
+      flex-direction: column;
+      width: 100vw;
+      height: 100vh;
+      background: var(--bg);
+      position: relative;
+    }
+
+    /* Browser Top Chrome */
+    .browser-chrome {
+      height: 46px;
+      background: var(--chrome-bg);
+      border-bottom: 1px solid var(--chrome-border);
+      display: flex;
+      align-items: center;
+      padding: 0 14px;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+
+    .traffic-lights {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+    }
+    .dot.red { background: #ff5f56; }
+    .dot.yellow { background: #ffbd2e; }
+    .dot.green { background: #27c93f; }
+
+    .browser-tab {
+      background: #172236;
+      border: 1px solid var(--chrome-border);
+      border-radius: 7px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      max-width: 250px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tab-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--rose);
+      flex-shrink: 0;
+    }
+
+    .omnibox {
+      flex: 1;
+      height: 29px;
+      background: #080d17;
+      border: 1px solid var(--chrome-border);
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      padding: 0 13px;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+
+    .lock-icon {
+      color: var(--emerald);
+      font-size: 11px;
+      font-family: var(--sans);
+      font-weight: 700;
+    }
+
+    .toolbar-ext-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      background: rgba(34, 211, 238, 0.14);
+      border: 1px solid rgba(34, 211, 238, 0.55);
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .toolbar-ext-btn img {
+      width: 19px;
+      height: 19px;
+      border-radius: 4px;
+    }
+
+    /* Main Split Workspace */
+    .workspace {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      position: relative;
+    }
+
+    /* Left Pane: SOC Incident Ticket */
+    .ticket-pane {
+      flex: 1;
+      background: var(--ticket-bg);
+      padding: 20px 24px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .ticket-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--chrome-border);
+      padding-bottom: 12px;
+    }
+
+    .ticket-id {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--cyan);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+
+    .ticket-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .sev-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      background: rgba(251, 113, 133, 0.16);
+      border: 1px solid rgba(251, 113, 133, 0.45);
+      color: var(--rose);
+      white-space: nowrap;
+    }
+
+    .ticket-meta {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .meta-box {
+      background: var(--card-bg);
+      border: 1px solid var(--chrome-border);
+      border-radius: 8px;
+      padding: 9px 12px;
+    }
+
+    .meta-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .meta-val {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    /* Render CIDR via ::after so visually crisp 10.24.0.0/22 does not alter the 9 IOC count in innerText */
+    .pseudo-cidr::after {
+      content: attr(data-cidr);
+      color: var(--cyan);
+      margin-left: 6px;
+    }
+
+    .ticket-card {
+      background: var(--card-bg);
+      border: 1px solid var(--chrome-border);
+      border-radius: 10px;
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .ticket-card h2 {
+      margin: 0;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .log-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      line-height: 1.38;
+    }
+
+    .log-line {
+      display: flex;
+      gap: 10px;
+      padding: 4px 8px;
+      background: #0a101c;
+      border: 1px solid #1e2a42;
+      border-radius: 6px;
+      word-break: break-all;
+    }
+
+    .log-key {
+      color: var(--muted);
+      min-width: 145px;
+      flex-shrink: 0;
+    }
+
+    .log-val {
+      color: #d9e6fa;
+    }
+
+    .jwt-preview::after {
+      content: attr(data-token);
+      color: var(--amber);
+    }
+
+    /* Scan Sweep Animation */
+    .scan-sweep {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: -120px;
+      height: 120px;
+      background: linear-gradient(
+        180deg,
+        rgba(34, 211, 238, 0) 0%,
+        rgba(34, 211, 238, 0.18) 65%,
+        rgba(34, 211, 238, 0.65) 100%
+      );
+      border-bottom: 2px solid var(--cyan);
+      pointer-events: none;
+      opacity: 0;
+      z-index: 4;
+    }
+
+    .scan-sweep.active {
+      animation: sweepDown 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes sweepDown {
+      0% { top: -120px; opacity: 1; }
+      85% { top: 100%; opacity: 0.9; }
+      100% { top: 105%; opacity: 0; }
+    }
+
+    /* Right Pane: Live Extension Side Panel */
+    .sidepanel-pane {
+      width: 430px;
+      flex-shrink: 0;
+      border-left: 1px solid var(--chrome-border);
+      background: #0b101b;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #sidepanel-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+
+    /* Floating Caption Bar */
+    .demo-caption {
+      position: fixed;
+      left: 22px;
+      bottom: 18px;
+      max-width: 790px;
+      background: rgba(11, 16, 27, 0.92);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      border-radius: 10px;
+      padding: 10px 15px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      z-index: 30;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .demo-caption.hidden {
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+    }
+
+    .caption-step {
+      background: rgba(34, 211, 238, 0.16);
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      color: var(--cyan);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      padding: 3px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .caption-text {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #f1f5f9;
+    }
+
+    /* Intro & Outro Cards */
+    .overlay-card {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 25% 20%, rgba(34, 211, 238, 0.16), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(52, 211, 153, 0.14), transparent 45%),
+        #070b14;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px;
+      z-index: 50;
+      transition: opacity 0.45s ease;
+    }
+
+    .overlay-card.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .overlay-logo {
+      width: 84px;
+      height: 84px;
+      border-radius: 20px;
+      box-shadow: 0 12px 40px rgba(34, 211, 238, 0.25);
+      margin-bottom: 18px;
+    }
+
+    .overlay-title {
+      margin: 0;
+      font-size: 40px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #ffffff, #67e8f9);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .overlay-sub {
+      margin: 10px 0 22px;
+      font-size: 18px;
+      color: #9eb0cf;
+      max-width: 680px;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .feature-pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: #121b2d;
+      border: 1px solid #2b3c5d;
+      font-size: 13px;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .feature-pill.highlight {
+      border-color: rgba(52, 211, 153, 0.55);
+      color: var(--emerald);
+      background: rgba(52, 211, 153, 0.12);
+    }
+
+    .overlay-footer {
+      margin-top: 26px;
+      font-size: 13px;
+      color: var(--cyan);
+      font-family: var(--mono);
+      letter-spacing: 0.03em;
+    }
+
+    /* Animated Cursor + Click Ripple */
+    .demo-cursor {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 24px;
+      height: 24px;
+      pointer-events: none;
+      z-index: 60;
+      transform: translate3d(-60px, -60px, 0);
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.65));
+    }
+
+    .demo-cursor.hidden {
+      opacity: 0;
+    }
+
+    .demo-ripple {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 28px;
+      height: 28px;
+      margin-left: -14px;
+      margin-top: -14px;
+      border-radius: 50%;
+      border: 2px solid var(--cyan);
+      background: rgba(34, 211, 238, 0.22);
+      pointer-events: none;
+      z-index: 59;
+      opacity: 0;
+      transform: translate3d(-100px, -100px, 0) scale(0.4);
+    }
+
+    .demo-ripple.pop {
+      animation: ripplePop 0.45s ease-out forwards;
+    }
+
+    @keyframes ripplePop {
+      0% { opacity: 0.95; transform: translate3d(var(--rx), var(--ry), 0) scale(0.45); }
+      100% { opacity: 0; transform: translate3d(var(--rx), var(--ry), 0) scale(1.75); }
+    }
+
+    /* Light Mode Stage Theme */
+    html[data-theme="light"] {
+      --bg: #eef2f8;
+      --chrome-bg: #e2e8f0;
+      --chrome-border: #cbd5e1;
+      --ticket-bg: #f4f7fb;
+      --card-bg: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --cyan: #0e7490;
+      --emerald: #047857;
+      --amber: #b45309;
+      --rose: #be123c;
+    }
+
+    html[data-theme="light"] .browser-tab {
+      background: #ffffff;
+      color: var(--text);
+      border-color: #cbd5e1;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+    }
+
+    html[data-theme="light"] .omnibox {
+      background: #ffffff;
+      border-color: #cbd5e1;
+      color: var(--muted);
+    }
+
+    html[data-theme="light"] .toolbar-ext-btn {
+      background: rgba(14, 116, 144, 0.12);
+      border-color: rgba(14, 116, 144, 0.48);
+      box-shadow: 0 0 10px rgba(14, 116, 144, 0.18);
+    }
+
+    html[data-theme="light"] .sev-badge {
+      background: rgba(190, 18, 60, 0.1);
+      border-color: rgba(190, 18, 60, 0.32);
+    }
+
+    html[data-theme="light"] .log-line {
+      background: #f8fafc;
+      border-color: #dbe4f0;
+    }
+
+    html[data-theme="light"] .log-val {
+      color: #0f172a;
+    }
+
+    html[data-theme="light"] .scan-sweep {
+      background: linear-gradient(
+        180deg,
+        rgba(14, 116, 144, 0) 0%,
+        rgba(14, 116, 144, 0.16) 65%,
+        rgba(14, 116, 144, 0.55) 100%
+      );
+      border-bottom-color: var(--cyan);
+    }
+
+    html[data-theme="light"] .sidepanel-pane {
+      background: #f4f7fb;
+      border-left-color: #cbd5e1;
+    }
+
+    html[data-theme="light"] .demo-caption {
+      background: rgba(255, 255, 255, 0.94);
+      border-color: rgba(14, 116, 144, 0.45);
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
+    }
+
+    html[data-theme="light"] .caption-step {
+      background: rgba(14, 116, 144, 0.12);
+      border-color: rgba(14, 116, 144, 0.35);
+      color: var(--cyan);
+    }
+
+    html[data-theme="light"] .caption-text {
+      color: #0f172a;
+    }
+
+    html[data-theme="light"] .overlay-card {
+      background:
+        radial-gradient(circle at 25% 20%, rgba(14, 116, 144, 0.13), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(4, 120, 87, 0.11), transparent 45%),
+        #f8fafc;
+    }
+
+    html[data-theme="light"] .overlay-logo {
+      box-shadow: 0 12px 32px rgba(14, 116, 144, 0.22);
+    }
+
+    html[data-theme="light"] .overlay-title {
+      background: linear-gradient(90deg, #0f172a, #0e7490);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    html[data-theme="light"] .overlay-sub {
+      color: #475569;
+    }
+
+    html[data-theme="light"] .feature-pill {
+      background: #ffffff;
+      border-color: #cbd5e1;
+      color: #0f172a;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    }
+
+    html[data-theme="light"] .feature-pill.highlight {
+      border-color: rgba(4, 120, 87, 0.45);
+      color: var(--emerald);
+      background: rgba(4, 120, 87, 0.1);
+    }
+
+    html[data-theme="light"] .demo-cursor path {
+      fill: #0f172a;
+      stroke: #ffffff;
+    }
+
+    html[data-theme="light"] .demo-ripple {
+      border-color: var(--cyan);
+      background: rgba(14, 116, 144, 0.2);
+    }
+  </style>
+</head>
+<body>
+  <div class="browser-window">
+    <!-- Simulated Browser Header -->
+    <div class="browser-chrome">
+      <div class="traffic-lights" aria-hidden="true">
+        <span class="dot red"></span>
+        <span class="dot yellow"></span>
+        <span class="dot green"></span>
+      </div>
+      <div class="browser-tab">
+        <span class="tab-dot"></span>
+        <span>INC-48291 — C2 Beacon Triage</span>
+      </div>
+      <div class="omnibox">
+        <span class="lock-icon">HTTPS</span>
+        <span>https://soc-tickets.internal/incidents/INC-48291</span>
+      </div>
+      <div class="toolbar-ext-btn" title="TriageDeck Side Panel Open">
+        <img src="../extension/icons/icon-32.png" alt="TriageDeck" />
+      </div>
+    </div>
+
+    <!-- Split Workspace -->
+    <div class="workspace">
+      <!-- Left: SOC Incident Ticket -->
+      <section id="ticket-page" class="ticket-pane">
+        <div id="scan-sweep" class="scan-sweep"></div>
+
+        <header class="ticket-header">
+          <div>
+            <div class="ticket-id">SOC Incident Queue · Case INC-48291</div>
+            <h1 class="ticket-title">Suspected C2 Beacon &amp; Credential Phishing</h1>
+          </div>
+          <span class="sev-badge">HIGH SEVERITY</span>
+        </header>
+
+        <div class="ticket-meta">
+          <div class="meta-box">
+            <div class="meta-label">Detected (UTC)</div>
+            <div class="meta-val">2026-12-10T14:02:11Z</div>
+          </div>
+          <div class="meta-box">
+            <div class="meta-label">Source Host &amp; VLAN</div>
+            <div class="meta-val pseudo-cidr" data-cidr="(10.24.0.0/22)">10.24.18.92</div>
+          </div>
+          <div class="meta-box">
+            <div class="meta-label">Sensor Status</div>
+            <div class="meta-val">EDR Quarantined</div>
+          </div>
+        </div>
+
+        <div class="ticket-card">
+          <h2>Observed Threat Indicators</h2>
+          <div class="log-grid">
+            <div class="log-line">
+              <span class="log-key">Primary C2 IP</span>
+              <span class="log-val">198[.]51[.]100[.]42</span>
+            </div>
+            <div class="log-line">
+              <span class="log-key">Callback URL</span>
+              <span class="log-val">hxxps[:]//telemetry-cdn[.]bad-actor[.]xyz/api/v2/checkin.php</span>
+            </div>
+            <div class="log-line">
+              <span class="log-key">Secondary IPv6</span>
+              <span class="log-val">2001:4860:4860::8844</span>
+            </div>
+            <div class="log-line">
+              <span class="log-key">Phishing Sender</span>
+              <span class="log-val">billing-update[at]invoices-secure[.]io</span>
+            </div>
+            <div class="log-line">
+              <span class="log-key">Payload SHA-256</span>
+              <span class="log-val">e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</span>
+            </div>
+            <div class="log-line">
+              <span class="log-key">Safe Links URL</span>
+              <span class="log-val">https://nam12.safelinks.protection.outlook.com/?url=https%3A%2F%2Flogin-portal.bad-actor.xyz%2Fauth</span>
+            </div>
+            <div class="log-line">
+              <span class="log-key">Exploited CVE</span>
+              <span class="log-val">CVE-2026-21409</span>
+            </div>
+            <div class="log-line">
+              <span class="log-key">ATT&amp;CK IDs</span>
+              <span class="log-val">T1059.001, T1566.002</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ticket-card">
+          <h2>Captured Token &amp; Subnet Notes</h2>
+          <div class="log-grid">
+            <div class="log-line">
+              <span class="log-key">Bearer Token</span>
+              <span class="log-val jwt-preview" data-token="eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiJzZWNvcHMtYW5hbHlzdCIsInJvbGUiOiJhZG1pbiJ9."></span>
+            </div>
+            <div class="log-line">
+              <span class="log-key">Workstation Block</span>
+              <span class="log-val pseudo-cidr" data-cidr="10.24.0.0/22 — Verify whether 10.24.1.55 falls inside scope"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Real Extension Side Panel -->
+      <aside class="sidepanel-pane">
+        <iframe id="sidepanel-frame" src="../extension/sidepanel.html" title="TriageDeck Side Panel"></iframe>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Floating Caption Bar -->
+  <div id="demo-caption" class="demo-caption hidden">
+    <span id="caption-step" class="caption-step">STEP 1</span>
+    <span id="caption-text" class="caption-text"></span>
+  </div>
+
+  <!-- Intro Card -->
+  <section id="intro-overlay" class="overlay-card">
+    <img class="overlay-logo" src="../extension/icons/icon-128.png" alt="TriageDeck Logo" />
+    <h1 class="overlay-title">TriageDeck</h1>
+    <p class="overlay-sub">Local-First Cyber &amp; IT IOC Workbench for Chrome</p>
+    <div class="pill-row">
+      <span class="feature-pill">Zero Telemetry</span>
+      <span class="feature-pill">No &lt;all_urls&gt; Permissions</span>
+      <span class="feature-pill">Manifest V3 Side Panel</span>
+    </div>
+  </section>
+
+  <!-- Outro Card -->
+  <section id="outro-overlay" class="overlay-card hidden">
+    <img class="overlay-logo" src="../extension/icons/icon-128.png" alt="TriageDeck Logo" />
+    <h1 class="overlay-title">Triage faster. Keep 10 tabs closed.</h1>
+    <p class="overlay-sub">Built for SOC analysts, incident responders, IT admins, and developers.</p>
+    <div class="pill-row">
+      <span class="feature-pill">Extract &amp; Defang IOCs</span>
+      <span class="feature-pill">PowerShell &amp; Header Forensics</span>
+      <span class="feature-pill">Splunk · Sentinel · CrowdStrike</span>
+      <span class="feature-pill highlight">100% Free &amp; Local-First</span>
+    </div>
+    <div class="overlay-footer">TriageDeck for Chrome — 100% Local-First</div>
+  </section>
+
+  <!-- Animated Cursor + Click Ripple -->
+  <div id="demo-ripple" class="demo-ripple"></div>
+  <svg id="demo-cursor" class="demo-cursor hidden" viewBox="0 0 24 24" fill="none">
+    <path
+      d="M4.5 2.5L19.5 11.2L12.7 13.4L10.3 20.3L4.5 2.5Z"
+      fill="#ffffff"
+      stroke="#070b14"
+      stroke-width="1.6"
+      stroke-linejoin="round"
+    />
+  </svg>
+
+  <script>
+    window.__demoStage = {
+      hideIntro() {
+        document.getElementById('intro-overlay').classList.add('hidden');
+      },
+      showIntro() {
+        document.getElementById('intro-overlay').classList.remove('hidden');
+      },
+      showOutro() {
+        document.getElementById('outro-overlay').classList.remove('hidden');
+      },
+      hideOutro() {
+        document.getElementById('outro-overlay').classList.add('hidden');
+      },
+      setCaption(step, text) {
+        document.getElementById('caption-step').textContent = step;
+        document.getElementById('caption-text').textContent = text;
+        document.getElementById('demo-caption').classList.remove('hidden');
+      },
+      hideCaption() {
+        document.getElementById('demo-caption').classList.add('hidden');
+      },
+      moveCursor(x, y, durationMs = 420) {
+        const cursor = document.getElementById('demo-cursor');
+        cursor.style.transition = `transform ${durationMs}ms cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease`;
+        cursor.classList.remove('hidden');
+        cursor.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
+      },
+      hideCursor() {
+        document.getElementById('demo-cursor').classList.add('hidden');
+      },
+      clickPulse(x, y) {
+        const ripple = document.getElementById('demo-ripple');
+        ripple.style.setProperty('--rx', `${Math.round(x)}px`);
+        ripple.style.setProperty('--ry', `${Math.round(y)}px`);
+        ripple.classList.remove('pop');
+        void ripple.offsetWidth;
+        ripple.classList.add('pop');
+      },
+      scanFlash() {
+        const sweep = document.getElementById('scan-sweep');
+        sweep.classList.remove('active');
+        void sweep.offsetWidth;
+        sweep.classList.add('active');
+      },
+    };
+  </script>
+</body>
+</html>
