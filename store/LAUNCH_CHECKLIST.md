@@ -21,14 +21,15 @@ Chrome Web Store requires a public HTTPS Privacy Policy URL on the Privacy Pract
 ## Phase 2: Verify Build Archive & Media Kit (Already Generated!)
 
 - **Upload ZIP:** `dist/triagedeck-v1.1.0.zip` (built cleanly by `npm run package` — Manifest V3, 122-char description, zero host permissions, all 39 tests passing).
-- **Store Images (`store/cws-assets/`, all verified 24-bit opaque RGB PNG):**
-  - **Screenshots (5 / 5 max, `1280×800`):**
+- **Store Images (`store/cws-assets/`):**
+  - **Store Icon (`128×128`, 96×96 artwork + 16px transparent padding):** `store-icon-128x128.png`
+  - **Screenshots (5 / 5 max, `1280×800`, 24-bit opaque RGB PNG):**
     1. `01-extract-unwrap-iocs.png` — Active Tab Scan + Safe Links `UNWRAPPED` + `MITRE` badge
     2. `02-powershell-deobfuscator.png` — Offline UTF-16LE PowerShell Deobfuscator & risk flags
     3. `03-offline-email-headers.png` — Offline RFC 822 Phishing Header Forensics (SPF/DKIM/DMARC & Hops)
     4. `04-siem-queries-case-notes.png` — CrowdStrike FQL + 5 Ws Escalation Case Notes
     5. `05-light-mode-soc-ref.png` — Light Mode + Offline Searchable SOC Reference (`certutil` / Event IDs)
-  - **Promotional Images:**
+  - **Promotional Images (24-bit opaque RGB PNG):**
     - Small promo tile (`440×280`): `promo-small-440x280.png`
     - Marquee promo tile (`1400×560`): `promo-marquee-1400x560.png`
 
@@ -40,14 +41,15 @@ Chrome Web Store requires a public HTTPS Privacy Policy URL on the Privacy Pract
 2. Click **+ New Item** and upload **`dist/triagedeck-v1.1.0.zip`**.
 3. Fill out the **Store Listing** tab using [`store/CHROME_WEB_STORE_LISTING.md`](./CHROME_WEB_STORE_LISTING.md):
    - Paste **Description** (Full Description) and pick category **Productivity** (and language **English**).
+   - Upload **`store-icon-128x128.png`** as the **Store icon**.
    - Upload all **5 screenshots** from `store/cws-assets/01-...png` through `05-...png`.
    - Upload **`promo-small-440x280.png`** (Small promo tile) and **`promo-marquee-1400x560.png`** (Marquee promo tile).
-   - Add **Homepage URL** (`https://<your-github-username>.github.io/<repo-name>/`) and **Support URL** (your GitHub repo Issues page or email).
+   - Add **Official Homepage URL** (`https://nighthawkk.github.io/triagedeck/`) and **Support URL** (`https://github.com/nighthawkk/triagedeck/issues`).
 4. Fill out the **Privacy Practices** tab using [`store/CHROME_WEB_STORE_LISTING.md`](./CHROME_WEB_STORE_LISTING.md):
    - Paste **Single Purpose Description** and individual permission justifications (`sidePanel`, `activeTab`, `scripting`, `contextMenus`, `storage`).
    - Certify **No, I am not using remote code**.
    - Select **"I do not collect or use user data"**.
-   - Paste your live **Privacy Policy URL** (`.../privacy.html`).
+   - Paste your live **Privacy Policy URL** (`https://nighthawkk.github.io/triagedeck/privacy.html`).
 5. Click **Save Draft → Submit for Review** (extensions with zero host permissions and no `<all_urls>` typically review in ~1–3 business days).
 
 ---
