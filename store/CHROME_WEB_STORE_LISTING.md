@@ -28,37 +28,37 @@ English
 
 ### Full Description *(Plain text formatted specifically for Chrome Web Store)*
 ```text
-Stop juggling 10 browser tabs every time an alert, phishing email, or ticket hits your queue. TriageDeck is a fast, 100% free and offline-capable Chrome Side Panel workbench built for Tier 1/Tier 2 SOC analysts, incident responders, IT admins, and security engineers.
+TriageDeck is a free, local-first Chrome Side Panel workbench built for security analysts, incident responders, and IT administrators. Instead of switching between multiple browser tabs or pasting sensitive logs into external websites, you can extract indicators, deobfuscate scripts, analyze email headers, and prepare investigation queries directly inside your browser.
 
-⚡ EXTRACT, UNWRAP & DEFANG IOCs IN ONE CLICK
-• Click Scan Active Tab, right-click any highlighted text, or paste raw logs, alerts, or emails directly into the Side Panel.
-• Automatically unwraps email security gateway links (Microsoft Defender Safe Links, Proofpoint v2/v3, Mimecast, Google, Cisco, Barracuda) with an UNWRAPPED badge so you triage the real destination immediately.
-• Instantly extracts and deduplicates IPv4, IPv6, Domains, URLs, MD5, SHA1, SHA256, CVEs, MITRE ATT&CK IDs (T1xxx / T1xxx.xxx), and Emails.
-• Automatically refangs hxxp, [.], [:], and [at] on ingest and toggles Defanged display ON/OFF for safe ticket sharing.
-• Tags RFC1918, loopback, and link-local IPs with a 1-click Hide Private filter and blocks common file-extension false positives (.exe, .json, .py, .zip, .ps1).
+Extract, Unwrap, and Defang Indicators
+• Scan the currently active tab on click, paste raw alert text or tickets, or right-click highlighted text to inspect indicators immediately.
+• Automatically extract and deduplicate IPv4 addresses, IPv6 addresses, domains, URLs, file hashes, vulnerability IDs (CVEs), adversary technique IDs, and email addresses.
+• Unwrap protected redirect links from common email security gateways so you can see the underlying destination URL right away.
+• Defang and refang indicators safely for incident tickets, flag private or loopback IP ranges, and filter out common executable or script filenames.
 
-🔍 ONE-CLICK THREAT INTEL LOOKUPS (11 BUILT-IN + CUSTOM URLs)
-• All 11 built-in providers unlocked free: VirusTotal, AbuseIPDB, Shodan, NVD (NIST CVE), MITRE ATT&CK, URLScan.io, GreyNoise, AlienVault OTX, Cisco Talos, MalwareBazaar, and ThreatFox.
-• Batch Lookup: Open up to 15 selected IOC lookups in one click.
-• Custom Lookup Templates: Add unlimited internal URLs for Splunk, Jira, MISP, OpenCTI, or Kibana using {encoded} or {value}.
+Threat Intelligence Lookups
+• Open any extracted indicator directly in your choice of 11 built-in public threat intelligence and vulnerability web portals on click.
+• Open selected indicators across your preferred lookup site in batches of up to 15 tabs.
+• Add unlimited custom lookup URL templates for your team's internal dashboards or ticketing systems.
 
-🛠️ OFFLINE ANALYST DECODERS, POWERSHELL DEOBFUSCATOR & PIPELINES
-• Auto-Detect: Recognizes PowerShell -EncodedCommand blobs, wrapped security URLs, raw email headers, JWTs, CIDRs, Base64, Hex, URL encoding, Unix/FILETIME/WebKit timestamps, and defanged IOCs.
-• PowerShell Deobfuscator: Decodes UTF-16LE and UTF-8 -EncodedCommand scripts, collapses backtick and string-concatenation obfuscation, extracts embedded IOCs, and flags suspicious LOLBins & download cradles offline.
-• Timestamps & Forensics: Converts Unix seconds/ms, ISO-8601, 18-digit Windows FILETIME (AD/NTFS), and 17-digit Chrome/WebKit timestamps.
-• Core Decoders & Pipelines: Base64 (URL-safe aware), URL, Hex, HTML Entities, Email Link Unwrapper, Defang/Refang, JWT Inspector (alg=none & expiry warnings), IPv4 CIDR Calculator (with live IP-in-subnet tester), plus saved Multi-Step Decoder Pipelines.
+Offline Security Decoders and PowerShell Deobfuscation
+• Automatically detect encoded blobs, PowerShell commands, protected redirect URLs, email headers, JSON Web Tokens (JWTs), IPv4 subnets, and timestamps.
+• Decode UTF-16LE and UTF-8 Base64-encoded PowerShell scripts offline, clean up backticks and concatenated strings, extract embedded indicators, and flag risky download or execution commands.
+• Convert Unix timestamps, ISO dates, 18-digit Windows file timestamps, and 17-digit browser timestamps in one view.
+• Inspect JWT claims and expiration warnings, compute IPv4 CIDR ranges with live IP containment checks, and chain multi-step decoder pipelines.
 
-📧 OFFLINE EMAIL HEADER ANALYZER & SOC CHEAT SHEET
-• RFC 822 Phishing Header Analyzer: Parses SPF, DKIM, and DMARC verdicts, alerts on From / Return-Path / Reply-To / display-name spoofing mismatches, reconstructs chronological Received hops with relay delays, and extracts all header IOCs in one click — 100% locally without uploading sensitive email headers.
-• Searchable Offline SOC Reference: Curated cheat sheet covering Windows Security/System/PowerShell Event IDs, all 29 Sysmon Event IDs, Windows Logon Types, MITRE ATT&CK techniques, and LOLBins with triage tips.
+Offline Email Header Analyzer and Security Reference
+• Analyze raw email headers completely offline to review sender authentication verdicts (SPF, DKIM, and DMARC), spot reply-to or domain spoofing mismatches, trace delivery hops with relay delays, and extract embedded indicators.
+• Search a curated offline reference covering common Windows security event IDs, system monitoring event IDs, logon types, adversary technique IDs, and commonly abused administrative binaries.
 
-📊 SIEM QUERIES, CROWDSTRIKE FQL & 5 Ws CASE NOTES
-• Convert extracted or selected IOCs into ready-to-run Splunk SPL, Microsoft Sentinel / Defender KQL, Elastic / Kibana KQL, CrowdStrike Falcon LogScale / FQL (with customizable field mappings), structured 5 Ws Case Escalation / Closure Notes, Markdown Incident Reports, formula-injection-safe CSV, or JSON.
+Query Builders and Investigation Notes
+• Convert selected or extracted indicators into ready-to-run search syntax for popular SIEM and EDR query languages (SPL, KQL, and FQL) with customizable field names.
+• Build structured incident handover notes using a guided form, or export indicators as formatted Markdown tables, formula-safe CSV files, or JSON.
 
-🔒 PRIVACY & ZERO-TRUST BY DESIGN
-• 100% Client-Side & Free: All IOC parsing, email header analysis, PowerShell deobfuscation, decoding, and query generation run offline in your browser — no accounts, no paywalls, and no ads.
-• Minimal Permissions: Uses activeTab + scripting only when you click Scan Active Tab or a context menu option — zero <all_urls> access, zero host permissions, and no background page scraping.
-• Zero Telemetry: Zero analytics or tracking; external tabs open only when you click a Threat Intel provider.
+Privacy First by Design
+• 100% client-side processing: indicator parsing, script decoding, header analysis, and query generation happen locally inside your browser.
+• Minimal permissions: page text is read only when you click Scan Active Tab or choose a right-click menu action, with zero broad host permissions or background scraping.
+• Zero telemetry: no analytics, no tracking, and no accounts required. External lookup websites open only when you click a lookup button.
 ```
 
 ### Official Homepage URL
