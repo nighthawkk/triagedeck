@@ -29,12 +29,6 @@ def build_chrome_shim(theme: str = "dark") -> str:
   if (window === window.top) return;
 
   const store = {{
-    triagedeck_license: {{
-      key: 'TD-DEMO-PRO-2026',
-      displayKey: 'TD-••••-2026',
-      status: 'granted',
-      validatedAt: Date.now() + 86400000
-    }},
     triagedeck_prefs: {{
       theme: '{safe_theme}',
       disabledProviders: [],
@@ -47,6 +41,7 @@ def build_chrome_shim(theme: str = "dark") -> str:
           url: 'url',
           hash: 'file_hash,sha256,md5',
           cve: 'cve',
+          mitre: 'mitre_technique_id',
           email: 'src_user,recipient'
         }},
         kql: {{
@@ -56,6 +51,7 @@ def build_chrome_shim(theme: str = "dark") -> str:
           url: 'RemoteUrl, Url',
           hash: 'SHA256, SHA1, MD5',
           cve: 'VulnerabilityId',
+          mitre: 'AttackTechniques',
           email: 'SenderFromAddress, RecipientEmailAddress'
         }},
         elastic: {{
@@ -64,7 +60,17 @@ def build_chrome_shim(theme: str = "dark") -> str:
           url: 'url.full',
           hash: 'file.hash.sha256,file.hash.sha1,file.hash.md5',
           cve: 'vulnerability.id',
+          mitre: 'threat.technique.id',
           email: 'email.from.address,email.to.address'
+        }},
+        crowdstrike: {{
+          ip: 'RemoteAddressIP4, LocalAddressIP4',
+          domain: 'DomainName',
+          url: 'Url',
+          hash: 'SHA256HashData, MD5HashData',
+          cve: 'VulnerabilityId',
+          mitre: 'TechniqueId',
+          email: 'EmailAddress'
         }}
       }}
     }}
@@ -237,60 +243,56 @@ def record_video_and_encode(base_url, theme: str):
             frame = page.frame_locator("#sidepanel-frame")
             frame.locator("#btn-scan-tab").wait_for(state="visible", timeout=15000)
 
-            # Settle + Intro Card (~2.9s raw, 0.5s trimmed -> ~2.4s visible intro)
-            time.sleep(2.9)
+            # Settle + Intro Card (~2.8s raw, 0.5s trimmed -> ~2.3s visible intro)
+            time.sleep(2.8)
             page.evaluate("() => window.__demoStage.hideIntro()")
-            time.sleep(0.55)
+            time.sleep(0.5)
 
-            # SCENE 1: Extract & Defang
+            # SCENE 1: Extract, Safe Links Unwrap & Defang
             page.evaluate(
-                "() => window.__demoStage.setCaption('STEP 1', 'One-click active tab scan — zero <all_urls> permissions')"
+                "() => window.__demoStage.setCaption('STEP 1', 'One-click tab scan, Safe Links unwrap & defang — zero <all_urls>')"
             )
             move_and_click(
                 page,
                 frame,
                 "#btn-scan-tab",
-                pause_after=1.6,
-                move_ms=480,
+                pause_after=1.2,
+                move_ms=440,
                 pre_click_js="() => window.__demoStage.scanFlash()",
             )
+            move_and_click(page, frame, "#btn-toggle-input", pause_after=0.95)
+            move_and_click(page, frame, "#btn-copy-all", pause_after=0.85)
 
+            # SCENE 2: Offline PowerShell Deobfuscator
             page.evaluate(
-                "() => window.__demoStage.setCaption('STEP 1', 'Auto-tags Private IPs & defangs IOCs for safe ticket sharing')"
+                "() => window.__demoStage.setCaption('STEP 2', 'Offline PowerShell -EncodedCommand (UTF-16LE) deobfuscator & LOLBin flags')"
             )
-            move_and_click(page, frame, "#toggle-hide-private", pause_after=1.0)
-            move_and_click(page, frame, "#toggle-defang", pause_after=0.8)
-            move_and_click(page, frame, "#toggle-defang", pause_after=0.7)
-            move_and_click(page, frame, "#btn-copy-all", pause_after=1.1)
+            move_and_click(page, frame, '[data-tab="decode"]', pause_after=0.4)
+            move_and_click(page, frame, "#btn-decode-sample-ps", pause_after=2.0)
 
-            # SCENE 2: Offline Decoders (JWT + CIDR)
+            # SCENE 3: Offline RFC 822 Email Headers & Searchable SOC Ref
             page.evaluate(
-                "() => window.__demoStage.setCaption('STEP 2', 'Offline JWT Inspector flags alg=none & expired tokens instantly')"
+                "() => window.__demoStage.setCaption('STEP 3', 'Offline RFC 822 email header forensics & searchable SOC Ref cheat sheet')"
             )
-            move_and_click(page, frame, '[data-tab="decode"]', pause_after=0.45)
-            move_and_click(page, frame, "#btn-decode-sample-jwt", pause_after=2.2)
+            move_and_click(page, frame, '[data-tab="soc"]', pause_after=0.4)
+            move_and_click(page, frame, "#btn-header-sample", pause_after=2.0)
+            move_and_click(page, frame, '[data-soc-view="ref"]', pause_after=0.45)
+            move_and_type(page, frame, "#socref-search", "certutil", pause_after=1.4)
 
+            # SCENE 4: SIEM Queries & 5 Ws Case Notes
             page.evaluate(
-                "() => window.__demoStage.setCaption('STEP 2', 'Built-in IPv4 CIDR subnet calculator & IP containment check')"
+                "() => window.__demoStage.setCaption('STEP 4', 'Generate CrowdStrike FQL, Sentinel KQL & 5 Ws Case Notes in one click')"
             )
-            move_and_click(page, frame, "#btn-decode-sample-cidr", pause_after=1.0)
-            move_and_type(page, frame, ".cidr-test-row input", "10.24.1.55", pause_after=0.35)
-            move_and_click(page, frame, ".cidr-test-row button", pause_after=1.5)
+            move_and_click(page, frame, '[data-tab="queries"]', pause_after=0.45)
+            move_and_click(page, frame, '[data-format="crowdstrike"]', pause_after=1.4)
+            move_and_click(page, frame, '[data-format="casenotes"]', pause_after=1.5)
+            move_and_click(page, frame, "#btn-query-copy", pause_after=0.9)
 
-            # SCENE 3: SIEM Queries & Reports
-            page.evaluate(
-                "() => window.__demoStage.setCaption('STEP 3', 'Turn extracted IOCs into Splunk SPL, Sentinel KQL & Markdown')"
-            )
-            move_and_click(page, frame, '[data-tab="queries"]', pause_after=1.8)
-            move_and_click(page, frame, '[data-format="kql"]', pause_after=1.8)
-            move_and_click(page, frame, '[data-format="markdown"]', pause_after=1.5)
-            move_and_click(page, frame, "#btn-query-copy", pause_after=1.0)
-
-            # SCENE 4: Outro Card
+            # SCENE 5: Outro Card
             page.evaluate(
                 "() => { window.__demoStage.hideCursor(); window.__demoStage.hideCaption(); window.__demoStage.showOutro(); }"
             )
-            time.sleep(3.6)
+            time.sleep(2.9)
 
             raw_video_path = Path(page.video.path())
             context.close()
@@ -310,7 +312,7 @@ def record_video_and_encode(base_url, theme: str):
                 "-preset",
                 "slow",
                 "-crf",
-                "18",
+                "21",
                 "-pix_fmt",
                 "yuv420p",
                 "-r",
@@ -322,7 +324,7 @@ def record_video_and_encode(base_url, theme: str):
             check=True,
         )
 
-        # Two-pass palette-optimized 960px GIF
+        # Two-pass palette-optimized 800px GIF sized safely under GitHub's 10MB Camo limit
         palette_path = tmp / "palette.png"
         subprocess.run(
             [
@@ -331,7 +333,7 @@ def record_video_and_encode(base_url, theme: str):
                 "-i",
                 str(mp4_path),
                 "-vf",
-                "fps=15,scale=960:-1:flags=lanczos,palettegen=stats_mode=diff",
+                "fps=10,scale=800:-1:flags=lanczos,palettegen=max_colors=128:stats_mode=diff",
                 "-frames:v",
                 "1",
                 "-update",
@@ -349,7 +351,7 @@ def record_video_and_encode(base_url, theme: str):
                 "-i",
                 str(palette_path),
                 "-lavfi",
-                "fps=15,scale=960:-1:flags=lanczos[x];[x][1:v]paletteuse=dither=bayer:bayer_scale=4",
+                "fps=10,scale=800:-1:flags=lanczos[x];[x][1:v]paletteuse=dither=bayer:bayer_scale=3",
                 str(gif_path),
             ],
             check=True,
@@ -414,6 +416,11 @@ def main():
         default="dark",
         help="Theme variant to record (default: dark)",
     )
+    parser.add_argument(
+        "--skip-screenshots",
+        action="store_true",
+        help="Skip regenerating store/screenshots (keep existing screenshots untouched)",
+    )
     args = parser.parse_args()
 
     if not shutil.which("ffmpeg"):
@@ -428,8 +435,9 @@ def main():
         for theme in themes:
             print(f"[{theme}] Recording live demo video and encoding MP4 + GIF...")
             record_video_and_encode(base_url, theme)
-            print(f"[{theme}] Capturing 1280x800 Chrome Web Store screenshots...")
-            capture_store_screenshots(base_url, theme)
+            if not args.skip_screenshots:
+                print(f"[{theme}] Capturing 1280x800 Chrome Web Store screenshots...")
+                capture_store_screenshots(base_url, theme)
         print("Done!")
     finally:
         server.shutdown()

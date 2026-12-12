@@ -1,48 +1,152 @@
-# TriageDeck — Cyber & IT IOC Workbench
+<div align="center">
 
-A local-first **Chrome Manifest V3 Side Panel** extension built for SOC analysts, IT admins, incident responders, pentesters, and developers.
+<img src="store/cws-assets/store-icon-128x128.png" width="92" alt="TriageDeck Logo" />
 
-## What It Does
+# TriageDeck
 
-1. **Extract, Unwrap & Defang Workbench**
-   - Scan the active webpage (`activeTab` + `scripting` on click only), paste raw ticket/alert text, or right-click selected text.
-   - Automatically **unwraps email security gateway links** (Microsoft Defender Safe Links, Proofpoint v2/v3, Mimecast, Google, Cisco, Barracuda) with a toggleable `UNWRAPPED` badge.
-   - Refangs `hxxp`, `[.]`, `[:]`, `[at]`, extracts & deduplicates **IPv4, IPv6, Domains, URLs, MD5, SHA1, SHA256, CVEs, MITRE ATT&CK IDs (`T1xxx`/`T1xxx.xxx`), and Emails**, tags RFC1918/loopback/link-local IPs, and filters common filename false positives (`.exe`, `.json`, `.py`, `.zip`, `.sh`, etc.).
-   - 1-click **Defang/Raw toggle**, copy single/selected/all, and **Threat Intel Lookups** (Free — 5 providers: VirusTotal, AbuseIPDB, Shodan, NVD, MITRE ATT&CK; Pro: URLScan, GreyNoise, AlienVault OTX, Cisco Talos, MalwareBazaar, ThreatFox + unlimited Custom Lookup URLs).
-2. **Offline Security Decoders & Deobfuscators**
-   - Auto-detects encoded payloads and runs **PowerShell `-EncodedCommand` (UTF-16LE / UTF-8) Deobfuscator** (with LOLBin & download-cradle flagging), **Email Link Unwrapper**, **Base64, URL, Hex, HTML Entity, Defang/Refang**, **JWT Inspector** (claims + expiry & `alg="none"` warnings), **Timestamp Converter** (Unix sec/ms, ISO-8601, **18-digit Windows FILETIME**, and **17-digit Chrome WebKit** timestamps), and **IPv4 CIDR Subnet Calculator** (with IP containment tester).
-   - **Pro Pipeline:** Chain multiple steps (`URL Decode → Base64 Decode → PowerShell`) and save custom recipes.
-3. **SOC Triage Workbench (`SOC` Tab)**
-   - **Offline RFC 822 Phishing Email Header Analyzer:** Inspects SPF/DKIM/DMARC verdicts, flags `From` / `Return-Path` / `Reply-To` / display-name spoofing anomalies, maps chronological `Received` relay hops with delays, and extracts all IOCs in one click.
-   - **Searchable Offline SOC Reference Cheat Sheet:** Filterable library of Windows Security/System/PowerShell Event IDs, all 29 Sysmon Event IDs, Windows Logon Types, MITRE ATT&CK techniques, and LOLBins with triage tips.
-4. **SIEM Queries & 5 Ws Case Notes**
-   - Converts extracted IOCs into **Splunk SPL**, **Microsoft Sentinel/Defender KQL**, **Elastic/Kibana KQL**, **CrowdStrike Falcon LogScale / FQL**, structured **5 Ws Case Escalation / Closure Notes** (with toggleable attribution footer), **Markdown** reports, formula-injection-safe **CSV**, or **JSON**.
-   - Free tier handles up to 3 IOCs per query/export; **Pro ($15 one-time)** unlocks unlimited IOCs and custom SIEM field mappings.
+**Local-first Chrome Manifest V3 Side Panel workbench for SOC analysts, incident responders, and security engineers.**
 
-## Local Development & Testing
+![Chrome MV3](https://img.shields.io/badge/Chrome-Manifest%20V3-22d3ee?style=flat-square&logo=googlechrome&logoColor=white)
+![100% Free & Offline](https://img.shields.io/badge/Price-100%25%20Free%20%26%20Offline-10b981?style=flat-square)
+![Zero Telemetry](https://img.shields.io/badge/Telemetry-Zero-0ea5e9?style=flat-square)
+![Host Permissions](https://img.shields.io/badge/Host%20Permissions-None%20(Zero%20%3Call__urls%3E)-10b981?style=flat-square)
+![Tests](https://img.shields.io/badge/Unit%20Tests-39%20Passing-22c55e?style=flat-square)
+![Themes](https://img.shields.io/badge/Theme-Dark%20%26%20Light-334155?style=flat-square)
+
+[Live Demo](#-live-demo) · [Features](#-soc-pain-points-solved) · [Screenshots](#-screenshots) · [Threat Intel](#-threat-intel-lookups) · [Privacy Audit](#-zero-trust-security--permission-audit) · [Install & Dev](#-install--local-development)
+
+</div>
+
+---
+
+Stop juggling 10 browser tabs every time a phishing email, PowerShell alert, or ticket hits your queue. **TriageDeck** sits cleanly inside Chrome's Side Panel (`Alt+Shift+T`) and processes everything **100% offline in your browser** — no accounts, no paywalls, no ads, and zero telemetry.
+
+---
+
+## 🎬 Live Demo
+
+<div align="center">
+  <img src="demo/triagedeck-demo.gif" width="840" alt="TriageDeck v1.1.0 Dark Mode Workflow Demo" />
+</div>
+
+<p align="center">
+  <b>Full HD 1280×720 Videos:</b>&nbsp;
+  <a href="https://github.com/nighthawkk/triagedeck/raw/main/demo/triagedeck-demo.mp4">Dark Mode Demo (.mp4)</a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/nighthawkk/triagedeck/raw/main/demo/triagedeck-demo-light.mp4">Light Mode Demo (.mp4)</a>
+</p>
+
+<details>
+<summary>☀️ <b>Watch Light Mode Demo (GIF)</b></summary>
+
+<div align="center">
+  <br />
+  <img src="demo/triagedeck-demo-light.gif" width="840" alt="TriageDeck v1.1.0 Light Mode Workflow Demo" />
+</div>
+
+</details>
+
+---
+
+## 🛠️ SOC Pain Points Solved
+
+| Workflow | What TriageDeck Does Offline |
+| :--- | :--- |
+| **1. Extract, Unwrap & Defang** | Scans active tabs on click (`activeTab`), pasted tickets, or right-click selections; refangs `hxxp`/`[.]`/`[at]`; deduplicates **IPv4, IPv6, Domains, URLs, MD5/SHA1/SHA256, CVEs, MITRE ATT&CK IDs (`T1xxx`), and Emails**; auto-unwraps **Safe Links, Proofpoint v2/v3, Mimecast, Google, Cisco, and Barracuda** URLs with an `UNWRAPPED` badge; tags RFC1918/private IPs and filters file-extension false positives (`.exe`, `.py`, `.zip`, `.json`). |
+| **2. PowerShell Deobfuscator** | Decodes **UTF-16LE & UTF-8 `-EncodedCommand`** blobs, collapses backtick & string-concat obfuscation, extracts embedded IOCs, and highlights risky primitives (`IEX`, download cradles, and LOLBins). |
+| **3. Offline Email Header Analyzer** | Analyzes raw RFC 822 `.eml` headers without uploading sensitive emails: displays **SPF, DKIM, and DMARC** status pills, flags `From` / `Return-Path` / `Reply-To` / display-name spoofing anomalies, maps chronological `Received` hops with relay delays, and extracts header IOCs in one click. |
+| **4. Offline SOC Ref Cheat Sheet** | Instant local search & category filter across **Windows Security/System/PowerShell Event IDs**, all **29 Sysmon Event IDs**, **Windows Logon Types**, **MITRE ATT&CK** techniques, and **LOLBins** with triage tips. |
+| **5. Forensic Timestamps & Decoders** | Auto-detects **18-digit Windows FILETIME**, **17-digit Chrome/WebKit**, Unix sec/ms, and ISO-8601 timestamps; includes Base64, URL, Hex, HTML Entities, **JWT Inspector** (`alg=none` & expiry warnings), **IPv4 CIDR Calculator** (live IP containment check), and multi-step **Decoder Pipelines**. |
+| **6. SIEM Queries & 5 Ws Case Notes** | One-click query builder for **Splunk SPL**, **Microsoft Sentinel / Defender KQL**, **Elastic / Kibana KQL**, **CrowdStrike Falcon LogScale / FQL** (with customizable field mappings), plus a live **5 Ws Case Escalation / Closure Notes** generator, Markdown reports, formula-safe CSV, and JSON. |
+
+---
+
+## 📸 Screenshots
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <b>Extract, Safe Links Unwrap & 11 Threat Lookups</b><br /><br />
+      <img src="store/cws-assets/01-extract-unwrap-iocs.png" alt="Extract and Unwrap IOCs" />
+    </td>
+    <td width="50%" align="center">
+      <b>Offline PowerShell -EncodedCommand Deobfuscator</b><br /><br />
+      <img src="store/cws-assets/02-powershell-deobfuscator.png" alt="PowerShell Deobfuscator" />
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <b>100% Offline RFC 822 Phishing Header Forensics</b><br /><br />
+      <img src="store/cws-assets/03-offline-email-headers.png" alt="Offline Email Header Analyzer" />
+    </td>
+    <td width="50%" align="center">
+      <b>SIEM Queries (Splunk/KQL/FQL) & 5 Ws Case Notes</b><br /><br />
+      <img src="store/cws-assets/04-siem-queries-case-notes.png" alt="SIEM Queries and Case Notes" />
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <b>Light Mode &amp; Offline Searchable SOC Reference (Windows Event IDs · Sysmon 1–29 · MITRE · LOLBins)</b><br /><br />
+  <img src="store/cws-assets/05-light-mode-soc-ref.png" width="760" alt="Light Mode SOC Reference" />
+</p>
+
+---
+
+## 🔍 Threat Intel Lookups
+
+All **11 built-in Threat Intel providers** and custom templates are **unlocked for free** — tabs open only when you click them:
+
+- **Built-in:** VirusTotal · AbuseIPDB · Shodan · NVD (NIST CVE) · MITRE ATT&CK · URLScan.io · GreyNoise · AlienVault OTX · Cisco Talos · MalwareBazaar · ThreatFox
+- **Batch Lookup:** Open up to 15 selected IOC lookups in one click.
+- **Custom Templates:** Add internal URLs for Splunk, Jira, MISP, OpenCTI, or Kibana using `{encoded}` or `{value}`.
+
+---
+
+## 🔒 Zero-Trust Security & Permission Audit
+
+TriageDeck declares **zero host permissions** (`<all_urls>` is never requested) and collects **zero user data**:
+
+| Permission | Purpose | Scope |
+| :--- | :--- | :--- |
+| `sidePanel` | Opens TriageDeck alongside tickets/consoles | Browser UI only |
+| `activeTab` | Scans the current page **only** when clicked | Explicit click / context menu only |
+| `scripting` | Reads `document.body.innerText` on explicit scan | Client-side parsing only |
+| `contextMenus` | Right-click shortcuts (`Extract`, `Decode`, `Scan Page`) | Highlighted selection only |
+| `storage` | Saves theme, provider toggles, field maps, and recipes | Local `chrome.storage.local` |
+
+Read the full policy: **[https://nighthawkk.github.io/triagedeck/privacy.html](https://nighthawkk.github.io/triagedeck/privacy.html)**
+
+---
+
+## 🚀 Install & Local Development
+
+### Load Unpacked in Chrome / Brave / Edge
 
 ```bash
-# Run unit tests (38 tests across IOC, URL unwrap, PowerShell, email headers, SOC ref, decoders, lookups, exporters, and Polar licensing)
+git clone https://github.com/nighthawkk/triagedeck.git
+```
+
+1. Open `chrome://extensions` and enable **Developer mode** (top right).
+2. Click **Load unpacked** and select the `triagedeck/extension` folder.
+3. Click the TriageDeck toolbar icon or press **`Alt+Shift+T`** to open the Side Panel.
+
+### Run Tests & Build Store ZIP
+
+```bash
+cd triagedeck
+
+# Run unit test suite (39 tests across IOC, URL unwrap, PowerShell, headers, SOC Ref, decoders, lookups, exporters)
 npm test
 
-# Validate manifest, CSP/XSS hygiene, tests, and create dist/triagedeck-v1.1.0.zip
+# Validate manifest limits, MV3 CSP, JS syntax, XSS hygiene, run tests, and build dist/triagedeck-v1.1.0.zip
 npm run package
 ```
 
-### Load Unpacked in Chrome
+---
 
-1. Open `chrome://extensions` in Chrome (or Chromium/Edge/Brave).
-2. Enable **Developer mode** (top right).
-3. Click **Load unpacked** and select `/home/antigravity/triagedeck/extension`.
-4. Click the TriageDeck toolbar icon (or press `Alt+Shift+T`) to open the Side Panel.
+## 📁 Project Resources & Support
 
-### Testing Pro Locally
-
-While `POLAR_ORGANIZATION_ID` is empty in `extension/src/core/config.js`, the **Settings** tab displays a **Local Dev Preview Mode** toggle so you can test every Pro feature before publishing. Once you insert your Polar.sh Organization ID, that dev switch automatically disappears.
-
-## Store & Launch Assets
-
-See the [`store/`](./store) directory:
-- [`store/PRIVACY_POLICY.md`](./store/PRIVACY_POLICY.md)
-- [`store/CHROME_WEB_STORE_LISTING.md`](./store/CHROME_WEB_STORE_LISTING.md)
-- [`store/LAUNCH_CHECKLIST.md`](./store/LAUNCH_CHECKLIST.md)
+- **Overview & Docs:** [nighthawkk.github.io/triagedeck](https://nighthawkk.github.io/triagedeck/)
+- **Store Listing & Launch Assets:** [`store/`](./store) · [`store/CHROME_WEB_STORE_LISTING.md`](./store/CHROME_WEB_STORE_LISTING.md) · [`store/LAUNCH_CHECKLIST.md`](./store/LAUNCH_CHECKLIST.md)
+- **Support & Feedback:** [GitHub Issues](https://github.com/nighthawkk/triagedeck/issues) · [akdapunk@gmail.com](mailto:akdapunk@gmail.com)
