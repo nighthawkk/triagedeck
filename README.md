@@ -6,6 +6,7 @@
 
 **Local-first Chrome Manifest V3 Side Panel workbench for SOC analysts, incident responders, and security engineers.**
 
+[![Install on Chrome Web Store](https://img.shields.io/badge/Chrome%20Web%20Store-Install%20Free-22d3ee?style=flat-square&logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/ghdilheldmllkffgpllpjgenallcamld)
 ![Chrome MV3](https://img.shields.io/badge/Chrome-Manifest%20V3-22d3ee?style=flat-square&logo=googlechrome&logoColor=white)
 ![100% Free & Offline](https://img.shields.io/badge/Price-100%25%20Free%20%26%20Offline-10b981?style=flat-square)
 ![Zero Telemetry](https://img.shields.io/badge/Telemetry-Zero-0ea5e9?style=flat-square)
@@ -121,7 +122,13 @@ Read the full policy: **[https://nighthawkk.github.io/triagedeck/privacy.html](h
 
 ## 🚀 Install & Local Development
 
-### Load Unpacked in Chrome / Brave / Edge
+### Install from Chrome Web Store *(Recommended)*
+
+[![Install TriageDeck on Chrome Web Store](https://img.shields.io/badge/Install%20from-Chrome%20Web%20Store-22d3ee?style=for-the-badge&logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/ghdilheldmllkffgpllpjgenallcamld)
+
+> Click **Add to Chrome**, then click the TriageDeck toolbar icon or press **`Alt+Shift+T`** to open the Side Panel.
+
+### Load Unpacked in Chrome / Brave / Edge *(Developer Mode)*
 
 ```bash
 git clone https://github.com/nighthawkk/triagedeck.git

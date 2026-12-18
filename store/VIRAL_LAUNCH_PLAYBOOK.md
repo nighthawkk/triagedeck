@@ -1,6 +1,6 @@
 # TriageDeck v1.1.0 — Viral Launch Playbook (Zero Ad Spend)
 
-> Every post below is formatted in a **1-click Copy `text` code block** tailored for security practitioners (zero hype, zero fluff, full transparency on offline processing and zero host permissions). Replace `[CHROME_WEB_STORE_URL]` and `[EDGE_ADDONS_URL]` once your store review approves.
+> Every post below is formatted in a **1-click Copy `text` code block** tailored for security practitioners (zero hype, zero fluff, full transparency on offline processing and zero host permissions). All **Chrome Web Store** links are pre-filled and ready to copy-paste!
 
 ---
 
@@ -43,7 +43,7 @@ What runs completely locally inside your browser:
 
 Built-in 11 Threat Intel buttons (VirusTotal, AbuseIPDB, Shodan, NVD, MITRE ATT&CK, URLScan, GreyNoise, OTX, Talos, MalwareBazaar, ThreatFox + custom internal template URLs) only open tabs when you click them.
 
-Chrome Web Store: [CHROME_WEB_STORE_URL]
+Chrome Web Store: https://chromewebstore.google.com/detail/ghdilheldmllkffgpllpjgenallcamld
 Source & Permission Audit (GitHub): https://github.com/nighthawkk/triagedeck
 
 Would genuinely appreciate feedback from fellow blue teamers — what Event IDs, decoders, or SIEM formats should I add in v1.2?
@@ -72,7 +72,7 @@ I built **TriageDeck** (open source, 100% free, Chrome Manifest V3 Side Panel) s
 • 18-digit Windows FILETIME & 17-digit WebKit timestamp converter + JWT / CIDR calculator
 • Instant Splunk SPL, Microsoft Sentinel KQL, Elastic KQL, CrowdStrike FQL & 5 Ws Case Notes export
 
-Chrome Web Store: [CHROME_WEB_STORE_URL]
+Chrome Web Store: https://chromewebstore.google.com/detail/ghdilheldmllkffgpllpjgenallcamld
 GitHub (audit permissions & run tests yourself): https://github.com/nighthawkk/triagedeck
 
 Happy to hear what breaks or what workflow slows down your Tier 1 / Tier 2 queue most.
@@ -99,7 +99,7 @@ Put together a lightweight Chrome/Edge Side Panel (`Alt+Shift+T`) aimed at sysad
 
 Zero telemetry, zero accounts, zero `<all_urls>` permissions. Everything runs client-side.
 
-Install: [CHROME_WEB_STORE_URL]
+Install: https://chromewebstore.google.com/detail/ghdilheldmllkffgpllpjgenallcamld
 Source code: https://github.com/nighthawkk/triagedeck
 ```
 
@@ -134,7 +134,7 @@ What's the #1 repetitive copy-paste step that slows down your SOC shift?
 
 **First Comment *(Post immediately after publishing so LinkedIn doesn't throttle reach)*:**
 ```text
-🔗 Chrome Web Store (100% Free): [CHROME_WEB_STORE_URL]
+🔗 Chrome Web Store (100% Free): https://chromewebstore.google.com/detail/ghdilheldmllkffgpllpjgenallcamld
 💻 Open-Source Code & Permission Audit (GitHub): https://github.com/nighthawkk/triagedeck
 📄 Privacy Policy: https://nighthawkk.github.io/triagedeck/privacy.html
 ```
@@ -162,7 +162,7 @@ Architecture constraints I held strictly:
 2. Zero `<all_urls>` or install-time host permissions — `activeTab` + `scripting` only trigger on an explicit user click or context-menu action, and strict DOM helpers prevent any unsafe sinks (enforced by automated tests + packaging checks).
 3. Zero telemetry, zero analytics, and 100% free. Threat intel lookup tabs (VirusTotal, AbuseIPDB, Shodan, NVD, MITRE, URLScan, etc.) only open when explicitly clicked.
 
-Chrome Web Store listing: [CHROME_WEB_STORE_URL]
+Chrome Web Store listing: https://chromewebstore.google.com/detail/ghdilheldmllkffgpllpjgenallcamld
 39 unit tests + build/hygiene script (`npm test && npm run package`) are in the repo. Would love feedback from security folks and Chrome extension devs!
 ```
 
@@ -178,7 +178,7 @@ Zero telemetry. Zero <all_urls> host permissions. Runs 100% offline inside Chrom
 
 Watch the 35s workflow 🧵👇
 
-🔗 [CHROME_WEB_STORE_URL]
+🔗 https://chromewebstore.google.com/detail/ghdilheldmllkffgpllpjgenallcamld
 💻 https://github.com/nighthawkk/triagedeck
 ```
 
