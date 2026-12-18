@@ -106,7 +106,7 @@
     <header>
       <span class="badge">Zero Telemetry · 100% Local-First</span>
       <h1>Privacy Policy for TriageDeck</h1>
-      <p class="meta">Effective Date: December 12, 2026 &nbsp;·&nbsp; <a href="./">← Back to TriageDeck Overview</a></p>
+      <p class="meta">Effective Date: December 18, 2026 &nbsp;·&nbsp; <a href="./">← Back to TriageDeck Overview</a></p>
     </header>
 
     <p>
@@ -117,12 +117,13 @@
     <ul>
       <li>TriageDeck <strong>does not</strong> collect, transmit, sell, or store your browsing history, page contents, clipboard contents, extracted IOCs, unwrapped URLs, raw email headers, deobfuscated scripts, JWTs, or generated SIEM queries on any external server.</li>
       <li>TriageDeck uses <strong>zero analytics</strong>, <strong>zero telemetry</strong>, <strong>zero user accounts</strong>, and <strong>zero third-party tracking SDKs</strong>.</li>
-      <li>TriageDeck requests <strong>zero host permissions</strong> (neither <code>&lt;all_urls&gt;</code> nor optional host permissions are requested).</li>
+      <li>TriageDeck declares <strong>zero install-time host permissions</strong> (<code>&lt;all_urls&gt;</code> is never requested at install time; no background page scraping occurs).</li>
     </ul>
 
     <h2>2. How Chrome Permissions Are Used</h2>
     <ul>
       <li><strong><code>activeTab</code> &amp; <code>scripting</code>:</strong> Used <strong>only</strong> when you explicitly click <em>"Scan Active Tab"</em> or select <em>"Scan Page for IOCs in TriageDeck"</em> from the right-click context menu. Visible page text is parsed locally inside your browser and never uploaded anywhere.</li>
+      <li><strong><code>optional_host_permissions</code> (<code>http://*/*</code>, <code>https://*/*</code>):</strong> Never granted at install time. Requested only on demand if you click <em>"Scan Active Tab"</em> after switching browser tabs while the Side Panel remains open, or if you explicitly enable <em>"1-Click Scan Access"</em> inside Settings. You can revoke this permission at any time in TriageDeck Settings or Chrome's extension settings.</li>
       <li><strong><code>sidePanel</code> &amp; <code>contextMenus</code>:</strong> Used to display TriageDeck in Chrome's Side Panel and provide right-click triage shortcuts on selected text.</li>
       <li><strong><code>storage</code>:</strong> Stores local UI preferences (light/dark theme, enabled lookup buttons, custom lookup templates, custom SIEM field mappings, and saved decoder recipes) in Chrome local storage (<code>chrome.storage.local</code>).</li>
     </ul>

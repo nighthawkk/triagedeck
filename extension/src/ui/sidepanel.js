@@ -52,6 +52,7 @@ import { el, clearEl, setText } from './dom.js';
 
 const PENDING_ACTION_KEY = 'triagedeck_pending_action';
 const PREFS_KEY = 'triagedeck_prefs';
+const SITE_SCAN_ORIGINS = ['http://*/*', 'https://*/*'];
 
 const SAMPLE_ALERT = `Alert: Suspicious outbound C2 beacon observed at 2026-12-10T14:02:11Z
 Source Host: 10.24.18.92 (internal workstation)
@@ -162,6 +163,7 @@ function cacheDom() {
     'btn-license-activate', 'btn-license-validate', 'btn-license-deactivate', 'btn-buy-pro',
     'builtin-providers-list', 'custom-provider-name', 'custom-provider-url',
     'custom-provider-types', 'btn-add-custom-provider', 'custom-providers-list',
+    'site-perm-row', 'site-perm-status', 'btn-site-perm-toggle',
     'privacy-telemetry-item', 'toast',
   ];
   for (const id of ids) {
@@ -476,6 +478,63 @@ function renderExtractView() {
   }
 }
 
+function isRestrictedBrowserUrl(url = '') {
+  return (
+    /^(chrome|edge|brave|vivaldi|opera|about|chrome-extension|devtools|view-source):/i.test(url) ||
+    url.startsWith('https://chromewebstore.google.com') ||
+    url.startsWith('https://chrome.google.com/webstore')
+  );
+}
+
+async function executeTabScan(tabId) {
+  let results;
+  try {
+    results = await chrome.scripting.executeScript({
+      target: { tabId, allFrames: true },
+      func: () => {
+        const text = document.body ? document.body.innerText : '';
+        return {
+          title: document.title || '',
+          url: window.location.href || '',
+          text: text || '',
+        };
+      },
+    });
+  } catch {
+    results = await chrome.scripting.executeScript({
+      target: { tabId },
+      func: () => {
+        const text = document.body ? document.body.innerText : '';
+        return {
+          title: document.title || '',
+          url: window.location.href || '',
+          text: text || '',
+        };
+      },
+    });
+  }
+
+  const frames = (results || []).map((entry) => entry?.result).filter(Boolean);
+  if (frames.length === 0) return null;
+
+  const primary = frames[0];
+  const seen = new Set();
+  const textParts = [];
+  for (const frame of frames) {
+    const chunk = (frame.text || '').trim();
+    if (chunk && !seen.has(chunk)) {
+      seen.add(chunk);
+      textParts.push(chunk);
+    }
+  }
+
+  return {
+    title: primary.title || '',
+    url: primary.url || '',
+    text: textParts.join('\n\n'),
+  };
+}
+
 async function scanActiveTab(explicitTabId = null) {
   if (typeof chrome === 'undefined' || !chrome?.tabs?.query || !chrome?.scripting?.executeScript) {
     showBanner('Active tab scanning is available when loaded in Chrome. Paste text or click Sample to test here.', 'warn');
@@ -489,31 +548,41 @@ async function scanActiveTab(explicitTabId = null) {
     }
     if (!targetTab) {
       const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
-      targetTab = tabs[0];
+      targetTab = tabs[0] || null;
     }
 
-    if (!targetTab?.id || !targetTab.url) {
-      showBanner('No active webpage found to scan.', 'warn');
+    if (!targetTab?.id) {
+      showBanner('No active webpage found to scan. Focus a normal webpage or paste text manually.', 'warn');
       return;
     }
 
-    if (
-      /^(chrome|edge|about|chrome-extension|devtools):/i.test(targetTab.url) ||
-      targetTab.url.startsWith('https://chromewebstore.google.com')
-    ) {
+    if (targetTab.url && isRestrictedBrowserUrl(targetTab.url)) {
       showBanner('Chrome restricts scanning internal browser or Web Store pages. Try scanning a normal web page or paste text manually.', 'warn');
       return;
     }
 
-    const results = await chrome.scripting.executeScript({
-      target: { tabId: targetTab.id },
-      func: () => {
-        const text = document.body ? document.body.innerText : '';
-        return { title: document.title || '', url: window.location.href, text };
-      },
-    });
+    if (!targetTab.url && explicitTabId === null) {
+      let hasOptionalAccess = false;
+      if (chrome.permissions?.contains) {
+        hasOptionalAccess = await chrome.permissions.contains({ origins: SITE_SCAN_ORIGINS }).catch(() => false);
+      }
 
-    const data = results?.[0]?.result;
+      if (!hasOptionalAccess && chrome.permissions?.request) {
+        const granted = await chrome.permissions.request({ origins: SITE_SCAN_ORIGINS }).catch(() => false);
+        await renderSitePermissionStatus();
+        if (!granted) {
+          showBanner('Page access was not granted. Click the TriageDeck toolbar icon on that tab, right-click the page → "Scan Page for IOCs in TriageDeck", or enable runtime scan access in Settings.', 'warn');
+          return;
+        }
+        targetTab = (await chrome.tabs.get(targetTab.id).catch(() => null)) || targetTab;
+        if (targetTab.url && isRestrictedBrowserUrl(targetTab.url)) {
+          showBanner('Chrome restricts scanning internal browser or Web Store pages. Try scanning a normal web page or paste text manually.', 'warn');
+          return;
+        }
+      }
+    }
+
+    const data = await executeTabScan(targetTab.id);
     if (!data) {
       showBanner('Could not read page text on this tab.', 'error');
       return;
@@ -524,7 +593,16 @@ async function scanActiveTab(explicitTabId = null) {
     runExtraction(combined, data.title || data.url);
     showBanner(`Scanned tab: ${state.extraction.counts.total} unique IOCs found.`);
   } catch (err) {
-    showBanner(`Unable to scan tab: ${err?.message || 'Restricted page'}`, 'error');
+    const msg = err?.message || 'Restricted page';
+    if (/chrome:\/\/|edge:\/\/|about:|devtools:\/\/|chrome-extension:\/\/|extensions gallery|chromewebstore/i.test(msg)) {
+      showBanner('Chrome restricts scanning internal browser or Web Store pages. Try scanning a normal web page or paste text manually.', 'warn');
+      return;
+    }
+    if (/Cannot access contents of|manifest must request permission|Missing host permission|file:\/\//i.test(msg)) {
+      showBanner('Cannot scan this tab without tab permission. Click the TriageDeck toolbar icon on this tab, right-click → "Scan Page for IOCs in TriageDeck", or enable 1-Click Scan Access in Settings.', 'warn');
+      return;
+    }
+    showBanner(`Unable to scan tab: ${msg}`, 'error');
   }
 }
 
@@ -1202,8 +1280,32 @@ function downloadCurrentQuery() {
 
 /* ==================== SETTINGS TAB ==================== */
 
+async function renderSitePermissionStatus() {
+  const row = dom['site-perm-row'];
+  const statusEl = dom['site-perm-status'];
+  const btn = dom['btn-site-perm-toggle'];
+  if (!row || !statusEl || !btn) return;
+
+  if (typeof chrome === 'undefined' || !chrome?.permissions?.contains) {
+    row.classList.add('hidden');
+    return;
+  }
+
+  row.classList.remove('hidden');
+  const granted = await chrome.permissions.contains({ origins: SITE_SCAN_ORIGINS }).catch(() => false);
+  setText(
+    statusEl,
+    granted
+      ? 'Runtime Scan Access: Enabled (can scan any switched HTTP/HTTPS tab in 1 click)'
+      : 'Runtime Scan Access: Off until needed (uses activeTab on toolbar/context click)'
+  );
+  setText(btn, granted ? 'Revoke Access' : 'Enable 1-Click Scan');
+  btn.dataset.granted = granted ? '1' : '0';
+}
+
 function renderSettingsTab() {
   renderPlanStatus();
+  renderSitePermissionStatus();
 
   if (state.license?.key && !dom['license-key-input'].value) {
     dom['license-key-input'].value = state.license.key;
@@ -1735,6 +1837,19 @@ function wireEvents() {
     renderSettingsTab();
     renderExtractView();
     showToast('Custom lookup added');
+  });
+
+  dom['btn-site-perm-toggle']?.addEventListener('click', async () => {
+    if (typeof chrome === 'undefined' || !chrome?.permissions) return;
+    const isGranted = dom['btn-site-perm-toggle'].dataset.granted === '1';
+    if (isGranted) {
+      await chrome.permissions.remove({ origins: SITE_SCAN_ORIGINS }).catch(() => false);
+      showToast('Runtime site scan access revoked');
+    } else {
+      const ok = await chrome.permissions.request({ origins: SITE_SCAN_ORIGINS }).catch(() => false);
+      showToast(ok ? 'Runtime site scan access enabled' : 'Site scan access not granted');
+    }
+    await renderSitePermissionStatus();
   });
 
   if (typeof chrome !== 'undefined' && chrome?.runtime?.onMessage) {

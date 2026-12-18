@@ -4,7 +4,7 @@
 
 export const CONFIG = Object.freeze({
   APP_NAME: 'TriageDeck',
-  VERSION: '1.1.0',
+  VERSION: '1.1.1',
 
   // Launch v1.1 100% Free for fastest CWS review & adoption; set false + add Polar IDs to enable Pro in v1.2.
   FREE_LAUNCH_MODE: true,

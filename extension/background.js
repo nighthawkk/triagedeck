@@ -7,7 +7,8 @@ const PENDING_ACTION_KEY = 'triagedeck_pending_action';
 
 function setupSidePanelBehavior() {
   if (chrome?.sidePanel?.setPanelBehavior) {
-    chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
+    // Route toolbar action & Alt+Shift+T through chrome.action.onClicked so Chrome reliably grants activeTab.
+    chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: false }).catch(() => {});
   }
 }
 
@@ -41,6 +42,14 @@ chrome.runtime.onInstalled.addListener(() => {
 
 chrome.runtime.onStartup?.addListener(() => {
   setupSidePanelBehavior();
+});
+
+chrome.action?.onClicked?.addListener((tab) => {
+  // Opening inside action.onClicked preserves user gesture for sidePanel.open() AND grants activeTab on that tab.
+  if (chrome?.sidePanel?.open && (tab?.windowId !== undefined || tab?.id !== undefined)) {
+    const target = tab.windowId !== undefined ? { windowId: tab.windowId } : { tabId: tab.id };
+    chrome.sidePanel.open(target).catch(() => {});
+  }
 });
 
 chrome.contextMenus.onClicked.addListener((info, tab) => {

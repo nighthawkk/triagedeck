@@ -57,7 +57,7 @@ Query Builders and Investigation Notes
 
 Privacy First by Design
 • 100% client-side processing: indicator parsing, script decoding, header analysis, and query generation happen locally inside your browser.
-• Minimal permissions: page text is read only when you click Scan Active Tab or choose a right-click menu action, with zero broad host permissions or background scraping.
+• Minimal permissions: page text is read only when you click Scan Active Tab or choose a right-click menu action, with zero install-time host permissions or background scraping.
 • Zero telemetry: no analytics, no tracking, and no accounts required. External lookup websites open only when you click a lookup button.
 ```
 
@@ -111,7 +111,12 @@ Allows the user to explicitly scan the currently focused webpage for IOCs only w
 
 ### `scripting` Justification
 ```text
-Reads document.body.innerText from the active tab solely upon explicit user click so TriageDeck can extract IP addresses, domains, hashes, URLs, CVEs, and MITRE ATT&CK IDs locally without requesting <all_urls> or any install-time host permissions.
+Reads visible document.body.innerText from the active browser tab (including accessible subframes) solely upon explicit user click ("Scan Active Tab" or right-click menu) so TriageDeck can extract technical indicators locally inside the browser without declaring install-time host permissions.
+```
+
+### Optional Host Permissions Justification (`http://*/*` and `https://*/*`)
+```text
+TriageDeck declares zero install-time host_permissions so users are never prompted for broad website access on installation. Because Chrome's Side Panel stays open when an analyst switches between browser tabs without re-clicking the toolbar icon, activeTab alone does not follow tab switches inside an already-open Side Panel. Declaring http://*/* and https://*/* strictly under optional_host_permissions allows TriageDeck to prompt for runtime webpage read permission only when the user explicitly clicks "Scan Active Tab" on a tab lacking activeTab access, or when the user enables 1-Click Scan Access in Settings. No background scripts access webpages automatically, no page contents are transmitted off-device, and users can revoke the optional permission at any time from Settings.
 ```
 
 ### `contextMenus` Justification
@@ -131,7 +136,7 @@ No, I am not using remote code. All JavaScript, HTML, CSS, reference databases, 
 
 ### Data Usage Disclosures
 ```text
-Select: "I do not collect or use user data" (No personal data, browsing history, clipboard contents, email headers, or IOC data leaves the user's device; the extension declares zero host permissions.)
+Select: "I do not collect or use user data" (No personal data, browsing history, clipboard contents, email headers, or IOC data leaves the user's device; the extension declares zero install-time host permissions and reads page text only on explicit user click.)
 ```
 
 ### Privacy Policy URL

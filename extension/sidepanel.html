@@ -395,9 +395,16 @@
           <h2 class="section-title">Privacy &amp; Permissions Audit</h2>
           <ul class="audit-list">
             <li><strong>100% Local Processing:</strong> IOC extraction, email header analysis, PowerShell deobfuscation, JWT inspection, CIDR math, and SIEM query generation run offline in your browser.</li>
-            <li><strong>Minimal Permissions:</strong> Uses <code>activeTab</code> + <code>scripting</code> only when you click <em>Scan Active Tab</em> or a context menu action. Zero <code>&lt;all_urls&gt;</code> access.</li>
-            <li id="privacy-telemetry-item"><strong>Zero Telemetry:</strong> No analytics, no tracking, and zero external requests unless you click a Threat Intel link or validate a Pro key on <code>api.polar.sh</code>.</li>
+            <li><strong>Minimal Permissions:</strong> Uses <code>activeTab</code> + <code>scripting</code> only when you click <em>Scan Active Tab</em> or a context menu action. Zero install-time <code>&lt;all_urls&gt;</code> access.</li>
+            <li id="privacy-telemetry-item"><strong>Zero Telemetry:</strong> No analytics, no tracking, and zero external requests unless you click a Threat Intel link.</li>
           </ul>
+          <div id="site-perm-row" class="dev-preview-box hidden">
+            <div>
+              <strong>Optional Cross-Tab Scan Access</strong>
+              <p id="site-perm-status" class="muted-text tiny">On-demand only (prompted when scanning a switched tab).</p>
+            </div>
+            <button id="btn-site-perm-toggle" class="btn btn-secondary btn-xs" type="button">Enable</button>
+          </div>
         </div>
       </section>
     </main>
